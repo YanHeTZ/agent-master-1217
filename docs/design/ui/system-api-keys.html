@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · API 密钥</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-api-keys" data-default-view="admin" data-title="API 密钥" data-crumb="系统管理>API 密钥">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">API 密钥</h1>
+        <p class="page-sub">为外部集成与自动化脚本签发调用凭证，按密钥控制权限范围、速率限制与生命周期。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--primary" id="create-key-btn"><span data-icon="plus"></span><span>创建密钥</span></button>
+      </div>
+    </div>
+
+    <div class="callout callout--warn role-callout">
+      <span data-icon="alert-triangle"></span>
+      <span><strong>安全提示：</strong>密钥仅在创建或轮换时完整展示一次，关闭弹窗后不再提供查看。请勿将密钥写入代码仓库或前端环境变量；如怀疑泄露，请立即吊销并创建新密钥。</span>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="key-round"></span>全部密钥</div>
+        <div class="stat-value" data-stat="total">5 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">覆盖生产、测试与看板集成</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>生效中</div>
+        <div class="stat-value" data-stat="active">4 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">可正常调用受权接口</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>累计调用</div>
+        <div class="stat-value" data-stat="calls">185,300 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+18.4%</span><span class="spark" data-spark="28,31,30,34,36,38,41"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="x-circle"></span>已吊销</div>
+        <div class="stat-value" data-stat="revoked">1 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">旧版门户密钥已于 12-02 停用</span></div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head panel-head--bordered">
+        <div>
+          <h2 class="panel-title">密钥列表</h2>
+          <p class="panel-sub">密钥以脱敏形式展示；点击复制按钮可复制当前可见的密钥前缀（原型演示）</p>
+        </div>
+      </div>
+      <div class="panel-body panel-body--flush">
+        <div id="apikey-table"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

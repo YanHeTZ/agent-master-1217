@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 权限管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-permissions" data-default-view="admin" data-title="权限管理" data-crumb="系统管理>权限管理" data-page-permission="permission:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">权限管理</h1>
+        <p class="page-sub">登记并维护全平台的权限码清单。权限码是后端接口鉴权与前端菜单、路由、按钮控制的共同依据。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--primary" id="create-perm-btn" data-permission="permission:create"><span data-icon="plus"></span><span>新建权限</span></button>
+      </div>
+    </div>
+
+    <div class="callout callout--info role-callout">
+      <span data-icon="info"></span>
+      <span><strong>编码规范：</strong>权限码采用 <code class="code-inline">模块:动作</code> 两段式小写格式（如 <code class="code-inline">agent:create</code>），支持 <code class="code-inline">模块:*</code> 与全局 <code class="code-inline">*</code> 通配。当前清单共 46 项 = 系统管理 14 项 + 业务模块 31 项 + 通配 1 项，其中 <code class="code-inline">user:update</code> 为预留权限码。</span>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="key-round"></span>权限总数</div>
+        <div class="stat-value" data-stat="total">46 <small>项</small></div>
+        <div class="stat-foot"><span class="delta-note">与 init_data.py 权限清单保持一致</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="shield"></span>系统管理</div>
+        <div class="stat-value" data-stat="system">14 <small>项</small></div>
+        <div class="stat-foot"><span class="delta-note">用户 5 · 角色 5 · 权限 4</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="bot"></span>业务模块</div>
+        <div class="stat-value" data-stat="business">31 <small>项</small></div>
+        <div class="stat-foot"><span class="delta-note">Agent 6 · 知识库 6 · 工具 5 · Prompt 5 · 供应商 5 · 模型 4</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="sparkles"></span>通配权限</div>
+        <div class="stat-value" data-stat="wildcard">1 <small>项</small></div>
+        <div class="stat-foot"><span class="delta-note"><span class="code-chip">*</span> 已绑定到内置 admin 角色</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="perm-search" type="search" placeholder="搜索权限名称、权限码或描述" aria-label="搜索权限">
+      </div>
+      <span class="filter-meta" id="perm-count">共 46 项权限</span>
+    </div>
+
+    <div class="chip-row role-callout" id="perm-module-tabs" aria-label="按模块筛选"></div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="perm-table"></div>
+        <div id="perm-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

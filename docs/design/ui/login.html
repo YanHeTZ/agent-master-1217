@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 登录</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="login-page" data-page="login" data-layout="none">
+  <div class="login-shell">
+    <section class="login-stage" aria-label="平台介绍">
+      <a class="login-brand" href="login.html" aria-label="辰光 Agent">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M5 23.5a11 11 0 0 1 22 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2.5 23.5h27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 7.5v3M8.6 10.4l1.9 2M23.4 10.4l-1.9 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16" cy="19" r="3.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>辰光 Agent</strong><span>企业智能体运营平台</span></span>
+      </a>
+
+      <div class="login-hero">
+        <span class="login-pill"><span data-icon="sparkles"></span>企业级 AI Agent 运营平台</span>
+        <h1>让每一个智能体，<br><span class="line-soft">都有迹可循。</span></h1>
+        <p>把模型、Prompt、知识库与工具放进同一张运营台。从配置、发布到调用链路与权限治理，让 Agent 从实验真正走进生产。</p>
+        <div class="login-features">
+          <div class="login-feature">
+            <span class="lf-icon"><span data-icon="bot"></span></span>
+            <div><strong>全生命周期编排</strong><span>从创建、版本发布、回滚到运行监控，统一管理每一个 Agent。</span></div>
+          </div>
+          <div class="login-feature">
+            <span class="lf-icon"><span data-icon="database"></span></span>
+            <div><strong>知识库与工具即插即用</strong><span>文档分段、混合检索与 HTTP 工具注册，让回答有依据、能执行。</span></div>
+          </div>
+          <div class="login-feature">
+            <span class="lf-icon"><span data-icon="shield"></span></span>
+            <div><strong>细粒度 RBAC 权限治理</strong><span>用户 → 角色 → 权限码，菜单、路由、按钮与接口统一校验。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-stage-foot">
+        <div class="stage-stats">
+          <div class="stage-stat"><strong>14</strong><span>已接入 Agent</span></div>
+          <div class="stage-stat"><strong>128,460</strong><span>今日调用量</span></div>
+          <div class="stage-stat"><strong>97.6%</strong><span>平均成功率</span></div>
+        </div>
+        <span class="login-note">辰光 Agent · 企业智能体运营平台 · 2026</span>
+      </div>
+
+      <div class="login-art" aria-hidden="true">
+        <svg viewBox="0 0 660 430" fill="none">
+          <path class="la-arc" d="M60 360a270 270 0 0 1 540 0"/>
+          <path class="la-arc" d="M120 360a210 210 0 0 1 420 0"/>
+          <path class="la-arc la-arc--strong" d="M180 360a150 150 0 0 1 300 0"/>
+          <path class="la-arc" d="M240 360a90 90 0 0 1 180 0"/>
+          <path class="la-horizon" d="M16 360h628"/>
+          <path class="la-tick" d="M60 360v-14M120 360v-10M180 360v-14M240 360v-10M300 360v-18M330 360v-12M360 360v-18M390 360v-12M420 360v-10M480 360v-14M540 360v-10M600 360v-14"/>
+          <circle class="la-sun-halo" cx="330" cy="210" r="58"/>
+          <circle class="la-sun" cx="330" cy="210" r="30"/>
+          <path class="la-tick" d="M30 120h96M30 132h58M536 92h96M574 104h58M28 286h54M576 270h60"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="login-panel" aria-label="登录">
+      <div class="login-card">
+        <div class="login-card-head">
+          <h2>欢迎回来</h2>
+          <p>使用平台账号登录，继续管理你的智能体、模型与知识资产。</p>
+        </div>
+
+        <form class="login-form" id="login-form" novalidate>
+          <div class="login-error" id="login-error" role="alert" hidden>
+            <span data-icon="alert-triangle"></span>
+            <span id="login-error-text">请输入 4 位验证码</span>
+          </div>
+
+          <div class="login-field">
+            <label class="label" for="login-username">用户名</label>
+            <div class="input-affix">
+              <span data-icon="user"></span>
+              <input class="input" id="login-username" name="username" type="text" autocomplete="username" placeholder="请输入用户名" value="admin">
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label class="label" for="login-password">密码</label>
+            <div class="pw-wrap">
+              <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" value="123456">
+              <button type="button" class="icon-btn pw-toggle" data-pw-toggle aria-label="显示密码"><span data-icon="eye"></span></button>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label class="label" for="login-captcha">验证码</label>
+            <div class="captcha-row">
+              <input class="input" id="login-captcha" name="captcha" type="text" maxlength="4" autocomplete="off" placeholder="输入 4 位验证码">
+              <button type="button" class="captcha-box" id="captcha-box" title="点击刷新验证码" aria-label="验证码图片，点击刷新"></button>
+              <button type="button" class="icon-btn captcha-refresh" id="captcha-refresh" title="刷新验证码" aria-label="刷新验证码"><span data-icon="refresh"></span></button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--lg btn--block login-submit" id="login-submit">
+            <span>登录工作台</span>
+            <span data-icon="arrow-right"></span>
+          </button>
+        </form>
+
+        <div class="demo-accounts">
+          <div class="demo-head"><strong>演示账号</strong><span>点击自动填充，验证码输入任意 4 位字符</span></div>
+          <div class="demo-grid">
+            <button type="button" class="demo-btn" data-demo-username="admin" data-demo-password="123456">
+              <strong><i class="demo-role-dot demo-role-dot--admin"></i>管理员 · admin</strong>
+              <span>通配权限 * · 全部功能</span>
+            </button>
+            <button type="button" class="demo-btn" data-demo-username="operator" data-demo-password="123456">
+              <strong><i class="demo-role-dot demo-role-dot--operator"></i>运营人员 · operator</strong>
+              <span>19 项业务权限 · 无删除/系统管理</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-foot">
+          <span>© 2026 辰光 Agent</span>
+          <a href="index.html">查看全部原型页面</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-dashboard.js"></script>
+</body>
+</html>

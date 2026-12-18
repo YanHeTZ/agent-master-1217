@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 工具详情</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="tool-detail" data-default-view="admin" data-title="工具详情" data-crumb="工具管理>订单查询" data-page-permission="tool:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="panel agent-hero" id="tool-hero"></div>
+
+    <div class="tool-detail-grid">
+      <div class="stack-12">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">接口配置</h2>
+              <p class="panel-sub">定义请求地址、鉴权方式、请求头与参数；保存后立即对新调用生效</p>
+            </div>
+            <a class="panel-link" href="tools.html">返回工具列表<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body">
+            <div id="tool-config"></div>
+            <div class="divider"></div>
+            <div class="aside-title"><span data-icon="sliders"></span>请求参数</div>
+            <div id="tool-params"></div>
+            <div class="divider"></div>
+            <div class="aside-title"><span data-icon="code"></span>Function Calling 定义</div>
+            <pre class="code-block" id="tool-function-def"></pre>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack-12">
+        <section class="panel test-console">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">在线测试</h2>
+              <p class="panel-sub">使用 JSON 参数模拟一次工具调用，查看真实返回与耗时</p>
+            </div>
+            <span class="badge badge--success"><i class="badge-dot"></i>工具已启用</span>
+          </div>
+          <div class="panel-body">
+            <label class="label" for="tool-test-input">请求参数（JSON）</label>
+            <textarea class="textarea" id="tool-test-input" spellcheck="false" aria-label="请求参数 JSON"></textarea>
+            <div class="test-actions">
+              <span class="hint">请求头与访问凭据在服务端注入，不会暴露给模型。</span>
+              <button type="button" class="btn btn--primary" id="tool-test-run" data-permission="tool:test"><span data-icon="play"></span><span>运行测试</span></button>
+            </div>
+            <div class="console-meta" id="tool-test-meta"></div>
+            <pre class="code-block console-output" id="tool-test-output"></pre>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">最近调用</h2>
+              <p class="panel-sub">最近 4 次调用记录 · 时间 / 链路 ID / 参数 / 状态 / 耗时</p>
+            </div>
+            <a class="panel-link" href="conversations.html">对话日志<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body" id="tool-recent"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 系统配置</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-settings" data-default-view="admin" data-title="系统配置" data-crumb="系统管理>系统配置">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">系统配置</h1>
+        <p class="page-sub">管理平台基础信息、默认模型参数、对象存储、邮件通知与安全策略。修改保存后立即生效。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已恢复默认配置（原型演示）" data-toast-tone="info"><span data-icon="rotate"></span><span>恢复默认</span></button>
+      </div>
+    </div>
+
+    <div class="settings-layout">
+      <nav class="panel settings-nav" aria-label="系统配置分区">
+        <button type="button" class="settings-nav-item is-active" data-settings-tab="basic"><span data-icon="sliders"></span><span>基础设置</span></button>
+        <button type="button" class="settings-nav-item" data-settings-tab="model"><span data-icon="cpu"></span><span>默认模型参数</span></button>
+        <button type="button" class="settings-nav-item" data-settings-tab="storage"><span data-icon="hard-drive"></span><span>对象存储</span></button>
+        <button type="button" class="settings-nav-item" data-settings-tab="mail"><span data-icon="mail"></span><span>邮件通知</span></button>
+        <button type="button" class="settings-nav-item" data-settings-tab="security"><span data-icon="shield"></span><span>安全策略</span></button>
+      </nav>
+
+      <div class="stack-12">
+        <section class="panel settings-panel" data-settings-panel="basic" data-settings-name="基础设置">
+          <div class="settings-panel-head">
+            <div>
+              <h2>基础设置</h2>
+              <p>平台名称、Logo、默认语言与时区等全局信息。</p>
+            </div>
+          </div>
+          <div class="form-grid settings-form">
+            <div>
+              <label class="label" for="set-app-name">平台名称</label>
+              <input class="input" id="set-app-name" type="text" value="辰光 Agent 平台">
+            </div>
+            <div>
+              <label class="label" for="set-app-short">平台简称</label>
+              <input class="input" id="set-app-short" type="text" value="辰光 Agent">
+            </div>
+            <div>
+              <label class="label" for="set-lang">默认语言</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="set-lang"><option>简体中文</option><option>English</option></select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="set-tz">时区</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="set-tz"><option>Asia/Shanghai (UTC+8)</option><option>Asia/Tokyo (UTC+9)</option><option>UTC</option></select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div class="form-row--full">
+              <label class="label">平台 Logo</label>
+              <div class="logo-preview">
+                <span class="brand-mark">
+                  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M5 23.5a11 11 0 0 1 22 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M2.5 23.5h27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M16 7.5v3M8.6 10.4l1.9 2M23.4 10.4l-1.9 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="16" cy="19" r="3.4" fill="currentColor"/>
+                  </svg>
+                </span>
+                <div>
+                  <div class="label">辰光 Agent 标记</div>
+                  <div class="hint">建议上传 1:1 的 SVG 或 PNG 文件，用于侧边栏与登录页。</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="set-default-model">默认模型</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="set-default-model">
+                  <option>GPT-4o（OpenAI · 默认）</option>
+                  <option>通义千问 Qwen-Max</option>
+                  <option>Claude 3.5 Sonnet</option>
+                  <option>DeepSeek Chat</option>
+                </select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="set-default-role">新用户默认角色</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="set-default-role">
+                  <option>只读访客（viewer）</option>
+                  <option>运营人员（operator）</option>
+                  <option>不分配角色</option>
+                </select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="set-retention">会话日志保留天数</label>
+              <input class="input" id="set-retention" type="number" value="90">
+              <div class="hint">超过保留天数的对话日志将自动清理。</div>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn--outline" data-toast="已撤销未保存的修改（原型演示）" data-toast-tone="info"><span>取消</span></button>
+            <button type="button" class="btn btn--primary" data-settings-save><span data-icon="check"></span><span>保存基础设置</span></button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" data-settings-panel="model" data-settings-name="默认模型参数" hidden>
+          <div class="settings-panel-head">
+            <div>
+              <h2>默认模型参数</h2>
+              <p>新建 Agent 时使用的默认推理参数，可在单个 Agent 中覆盖。</p>
+            </div>
+          </div>
+          <div class="form-grid settings-form">
+            <div>
+              <label class="label" for="set-temp">默认 Temperature</label>
+              <div class="range-row">
+                <input class="range" id="set-temp" type="range" min="0" max="1" step="0.1" value="0.7">
+                <span class="range-val">0.7</span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="set-topp">默认 Top P</label>
+              <input class="input" id="set-topp" type="number" step="0.05" min="0" max="1" value="0.9">
+            </div>
+            <div>
+              <label class="label" for="set-maxtoken">默认最大输出 Token</label>
+              <input class="input" id="set-maxtoken" type="number" value="2048">
+            </div>
+            <div>
+              <label class="label" for="set-retry">失败重试次数</label>
+              <input class="input" id="set-retry" type="number" value="2">
+            </div>
+            <div class="form-row--full">
+              <label class="switch"><input type="checkbox" checked><span>默认开启流式输出</span></label>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn--primary" data-settings-save><span data-icon="check"></span><span>保存默认模型参数</span></button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" data-settings-panel="storage" data-settings-name="对象存储" hidden>
+          <div class="settings-panel-head">
+            <div>
+              <h2>对象存储（MinIO）</h2>
+              <p>知识库文档的上传、下载与删除依赖 MinIO；服务不可用时应用启动会降级但知识库功能受限。</p>
+            </div>
+            <span class="storage-status"><span data-icon="check-circle"></span>已连接 · 延迟 12 ms</span>
+          </div>
+          <div class="form-grid settings-form">
+            <div><label class="label" for="set-minio-endpoint">Endpoint</label><input class="input mono" id="set-minio-endpoint" type="text" value="localhost:9000"></div>
+            <div><label class="label" for="set-minio-bucket">Bucket</label><input class="input mono" id="set-minio-bucket" type="text" value="knowledge-docs"></div>
+            <div><label class="label" for="set-minio-key">Access Key</label><input class="input mono" id="set-minio-key" type="text" value="minioadmin"></div>
+            <div><label class="label" for="set-minio-secret">Secret Key</label><input class="input" id="set-minio-secret" type="password" value="minioadmin"></div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn--outline" data-settings-test="MinIO 连接测试通过 · 桶 knowledge-docs 可用 · 12 ms"><span data-icon="plug"></span><span>测试连接</span></button>
+            <button type="button" class="btn btn--primary" data-settings-save><span data-icon="check"></span><span>保存存储配置</span></button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" data-settings-panel="mail" data-settings-name="邮件通知" hidden>
+          <div class="settings-panel-head">
+            <div>
+              <h2>邮件通知</h2>
+              <p>用于告警通知、用户邀请与密码重置等系统邮件。</p>
+            </div>
+          </div>
+          <div class="form-grid settings-form">
+            <div><label class="label" for="set-smtp">SMTP 服务器</label><input class="input mono" id="set-smtp" type="text" value="smtp.chenguang.ai"></div>
+            <div><label class="label" for="set-smtp-port">端口</label><input class="input" id="set-smtp-port" type="number" value="465"></div>
+            <div><label class="label" for="set-smtp-from">发件人地址</label><input class="input" id="set-smtp-from" type="email" value="no-reply@chenguang.ai"></div>
+            <div><label class="label" for="set-smtp-user">SMTP 用户名</label><input class="input" id="set-smtp-user" type="text" value="no-reply@chenguang.ai"></div>
+            <div class="form-row--full"><label class="switch"><input type="checkbox" checked><span>启用 TLS 加密连接</span></label></div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn--outline" data-settings-test="测试邮件已发送至 admin@chenguang.ai"><span data-icon="send"></span><span>发送测试邮件</span></button>
+            <button type="button" class="btn btn--primary" data-settings-save><span data-icon="check"></span><span>保存邮件配置</span></button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" data-settings-panel="security" data-settings-name="安全策略" hidden>
+          <div class="settings-panel-head">
+            <div>
+              <h2>安全策略</h2>
+              <p>登录与会话相关的安全约束；当前版本不提供刷新 token 与第三方登录。</p>
+            </div>
+          </div>
+          <div class="form-grid settings-form">
+            <div><label class="label" for="set-jwt">JWT 有效期（分钟）</label><input class="input" id="set-jwt" type="number" value="30" readonly><div class="hint">固定为 30 分钟，过期后需重新登录。</div></div>
+            <div><label class="label" for="set-pwlen">密码最小长度</label><input class="input" id="set-pwlen" type="number" value="8"></div>
+            <div><label class="label" for="set-lock">登录失败锁定阈值（次）</label><input class="input" id="set-lock" type="number" value="5"></div>
+            <div><label class="label" for="set-cap">验证码有效期（分钟）</label><input class="input" id="set-cap" type="number" value="5" readonly></div>
+            <div class="form-row--full"><label class="switch"><input type="checkbox"><span>允许用户自助注册（当前版本关闭）</span></label></div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn--primary" data-settings-save><span data-icon="check"></span><span>保存安全策略</span></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

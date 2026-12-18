@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 知识库详情</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="knowledge-detail" data-default-view="admin" data-title="知识库详情" data-crumb="知识库>产品帮助中心" data-page-permission="knowledge:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="panel kb-hero" id="kb-hero"></div>
+
+    <div class="tabs" role="tablist" aria-label="知识库详情分区">
+      <button type="button" class="tab is-active" role="tab" aria-selected="true" data-kb-tab="documents"><span data-icon="file-text"></span>文档管理<span class="tab-count">18</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-kb-tab="segments"><span data-icon="layers"></span>分段预览<span class="tab-count">1,284</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-kb-tab="test"><span data-icon="activity"></span>检索测试</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-kb-tab="config"><span data-icon="sliders"></span>配置</button>
+    </div>
+
+    <div class="doc-layout">
+      <div class="doc-main">
+        <section class="panel" id="tab-documents" role="tabpanel">
+          <div class="panel-head panel-head--bordered">
+            <div>
+              <h2 class="panel-title">文档管理</h2>
+              <p class="panel-sub">上传文档后自动解析、分段与向量化；失败文档可重试解析</p>
+            </div>
+            <div class="page-actions">
+              <div class="search-input">
+                <span data-icon="search"></span>
+                <input class="input input--sm" id="kb-doc-search" type="search" placeholder="搜索文档名或上传者" aria-label="搜索文档">
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" data-open-upload data-permission="knowledge:upload"><span data-icon="upload"></span><span>上传文档</span></button>
+            </div>
+          </div>
+          <div class="panel-body panel-body--flush">
+            <div id="kb-doc-table"></div>
+            <div id="kb-doc-pagination"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-segments" role="tabpanel" hidden>
+          <div class="panel-head panel-head--bordered">
+            <div>
+              <h2 class="panel-title">分段预览</h2>
+              <p class="panel-sub">查看文档切分后的分段内容、Token 数与历史命中次数（原型展示前 8 条示例分段）</p>
+            </div>
+            <span class="code-chip" id="kb-seg-avg">示例平均 102 tokens / 段</span>
+          </div>
+          <div class="seg-list" id="kb-seg-list"></div>
+        </section>
+
+        <section class="panel" id="tab-test" role="tabpanel" hidden>
+          <div class="panel-head panel-head--bordered">
+            <div>
+              <h2 class="panel-title">检索测试</h2>
+              <p class="panel-sub">输入真实问题，验证召回结果与相似度分数</p>
+            </div>
+          </div>
+          <div class="test-box">
+            <div class="test-bar">
+              <input class="input" id="kb-test-input" type="text" value="如何重置管理员密码？" placeholder="输入要测试的问题" aria-label="检索测试问题">
+              <button type="button" class="btn btn--primary" data-kb-test-run data-permission="knowledge:test"><span data-icon="search"></span><span>开始检索</span></button>
+            </div>
+            <div id="kb-test-results"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-config" role="tabpanel" hidden>
+          <div class="panel-head panel-head--bordered">
+            <div>
+              <h2 class="panel-title">分段与检索配置</h2>
+              <p class="panel-sub">调整分段策略与检索参数；修改后新文档按新配置处理，已有分段需重新索引</p>
+            </div>
+          </div>
+          <div class="panel-body" id="kb-config-form"></div>
+        </section>
+      </div>
+
+      <aside class="side-stack">
+        <section class="panel aside-card" id="kb-config-aside"></section>
+        <section class="panel aside-card">
+          <div class="aside-title"><span data-icon="upload"></span>支持的文件与限制</div>
+          <div class="tags">
+            <span class="tag">PDF</span><span class="tag">DOCX</span><span class="tag">Markdown</span><span class="tag">TXT</span><span class="tag">HTML</span><span class="tag">CSV</span>
+          </div>
+          <p class="hint">单个文件建议不超过 20MB。加密 PDF 无法解析文本，会标记为失败并支持重试；失败原因可在文档列表查看。</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

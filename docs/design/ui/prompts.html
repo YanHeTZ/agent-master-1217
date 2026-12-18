@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · Prompt 管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="prompts" data-default-view="admin" data-title="Prompt 管理" data-crumb="Prompt 管理" data-page-permission="prompt:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">Prompt 管理</h1>
+        <p class="page-sub">把提示词当作可版本化的资产来管理：维护变量、发布版本与回滚，让 Agent 的表达稳定可复用。</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn--primary" id="create-prompt-btn" href="prompt-editor.html" data-permission="prompt:create"><span data-icon="plus"></span><span>新建 Prompt</span></a>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="book-open"></span>全部 Prompt</div>
+        <div class="stat-value">15 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">覆盖 10 个业务分类</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>已发布</div>
+        <div class="stat-value">13 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">线上可用，可供 Agent 绑定</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="pencil"></span>草稿</div>
+        <div class="stat-value">2 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">尚未发布，不影响线上调用</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>近 7 日使用</div>
+        <div class="stat-value">718,580 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+8.2%</span><span class="spark" data-spark="2900,3200,3050,3500,3800,4100,4350"></span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="prompt-search" type="search" placeholder="搜索 Prompt 名称、描述、标签或正文" aria-label="搜索 Prompt">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="prompt-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="published">已发布</option>
+          <option value="draft">草稿</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="prompt-count">共 15 个 Prompt</span>
+    </div>
+
+    <div class="chip-row role-callout" id="prompt-category-tabs" aria-label="按分类筛选"></div>
+
+    <div class="prompt-grid" id="prompt-grid"></div>
+    <div class="pager-standalone" id="prompt-pagination"></div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · Agent 详情</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="agent-detail" data-default-view="admin" data-title="Agent 详情" data-crumb="Agent 管理>智能客服助手" data-page-permission="agent:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="panel agent-hero" id="agent-hero"></div>
+
+    <div class="detail-grid">
+      <div class="stack-12">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">编排配置</h2>
+              <p class="panel-sub">模型、Prompt、知识库与工具的绑定关系，以及 Agent 的系统提示词</p>
+            </div>
+            <a class="panel-link" id="agent-edit-link" href="agent-create.html?id=1" data-permission="agent:update">编辑配置<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body">
+            <div id="agent-config"></div>
+            <div class="divider"></div>
+            <div id="agent-attachments"></div>
+            <div class="divider"></div>
+            <div class="aside-title"><span data-icon="file-text"></span>系统提示词</div>
+            <div class="prompt-box prompt-box--tall" id="agent-prompt"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="agent-versions-section">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">版本记录</h2>
+              <p class="panel-sub">每次发布都会生成配置快照，可随时回滚到历史版本</p>
+            </div>
+            <a class="panel-link" href="#agent-versions" data-permission="agent:update">回滚历史版本<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body">
+            <div class="version-list" id="agent-versions"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="side-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">运行指标</h2>
+              <p class="panel-sub">近 7 日表现 · 数据更新于 09:45</p>
+            </div>
+          </div>
+          <div class="panel-body" id="agent-metrics"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">对话预览</h2>
+              <p class="panel-sub">按当前配置生成的示例对话</p>
+            </div>
+            <button type="button" class="panel-link panel-link--btn" data-detail-test>测试对话<span data-icon="arrow-up-right"></span></button>
+          </div>
+          <div class="panel-body" id="agent-preview"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

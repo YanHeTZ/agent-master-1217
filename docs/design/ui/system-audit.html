@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 审计日志</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-audit" data-default-view="admin" data-title="审计日志" data-crumb="系统管理>审计日志">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">审计日志</h1>
+        <p class="page-sub">记录平台关键操作：谁在什么时间、从哪里、对哪个对象做了什么，便于安全审计与问题追溯。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已导出审计日志为 CSV（原型演示）"><span data-icon="download"></span><span>导出日志</span></button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="audit-search" type="search" placeholder="搜索操作人、操作、对象或 IP 地址" aria-label="搜索审计日志">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="audit-module" aria-label="按模块筛选"><option value="">全部模块</option></select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="audit-result" aria-label="按结果筛选">
+          <option value="">全部结果</option>
+          <option value="成功">成功</option>
+          <option value="失败">失败</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="audit-count">共 18 条记录</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="audit-table"></div>
+        <div id="audit-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

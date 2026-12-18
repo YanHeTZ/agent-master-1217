@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · Agent 管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="agents" data-default-view="admin" data-title="Agent 管理" data-crumb="Agent 管理" data-page-permission="agent:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">Agent 管理</h1>
+        <p class="page-sub">编排模型、Prompt、知识库与工具，管理智能体的完整生命周期：创建、发布、启停与回滚。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已同步最近 24 小时的 Agent 运行指标（原型演示）"><span data-icon="refresh"></span><span>刷新指标</span></button>
+        <a class="btn btn--primary" href="agent-create.html" data-permission="agent:create"><span data-icon="plus"></span><span>新建 Agent</span></a>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="bot"></span>全部 Agent</div>
+        <div class="stat-value">14 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">10 运行中 · 2 已停用 · 1 草稿 · 1 异常</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>在线 Agent</div>
+        <div class="stat-value">10 <small>/ 14</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>较昨日 +2</span><span class="spark" data-spark="6,7,7,8,8,9,10"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="zap"></span>近 7 日调用</div>
+        <div class="stat-value">718,580 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+11.4%</span><span class="spark" data-spark="2400,2600,2550,2900,3100,3300,3720"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>平均成功率</div>
+        <div class="stat-value">95.8 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+0.7%</span><span class="delta-note">目标 ≥ 95%</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="agent-search" type="search" placeholder="搜索 Agent 名称、描述、模型或标签" aria-label="搜索 Agent">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="agent-type" aria-label="按类型筛选">
+          <option value="">全部类型</option>
+          <option value="conversation">对话型</option>
+          <option value="analysis">分析型</option>
+          <option value="creative">创作型</option>
+          <option value="workflow">工作流</option>
+          <option value="tool">工具型</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="agent-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="active">运行中</option>
+          <option value="inactive">已停用</option>
+          <option value="draft">草稿</option>
+          <option value="error">异常</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="agent-count">共 14 个 Agent</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="agent-table"></div>
+        <div id="agent-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

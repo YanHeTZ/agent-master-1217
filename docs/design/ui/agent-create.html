@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 创建 Agent</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="agent-create" data-default-view="admin" data-title="创建 Agent" data-crumb="Agent 管理>创建 Agent" data-page-permission="agent:create">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title" id="agent-create-title">创建 Agent</h1>
+        <p class="page-sub" id="agent-create-sub">从基础信息、模型与系统提示词开始，绑定知识库与工具，完成后保存草稿或直接发布首个版本。</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn--ghost" href="agents.html"><span data-icon="arrow-left"></span><span>取消</span></a>
+        <button type="button" class="btn btn--outline" id="save-draft"><span data-icon="archive"></span><span>保存草稿</span></button>
+        <button type="button" class="btn btn--primary" id="save-publish"><span data-icon="rocket"></span><span>保存并发布</span></button>
+      </div>
+    </div>
+
+    <div class="steps" aria-label="创建步骤">
+      <button type="button" class="step is-active" data-step-target="sec-basic"><span class="step-num">1</span><span class="step-name">基础信息</span></button>
+      <button type="button" class="step" data-step-target="sec-model"><span class="step-num">2</span><span class="step-name">模型与提示词</span></button>
+      <button type="button" class="step" data-step-target="sec-knowledge"><span class="step-num">3</span><span class="step-name">知识与工具</span></button>
+      <button type="button" class="step" data-step-target="sec-publish"><span class="step-num">4</span><span class="step-name">对话与发布</span></button>
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-main" id="agent-create-form">
+        <section class="form-section" id="sec-basic">
+          <div class="form-section-head">
+            <div>
+              <div class="form-section-title"><span data-icon="bot"></span>基础信息</div>
+              <p class="form-section-sub">名称与描述会展示在 Agent 列表与调用方选择器中。</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="label" for="new-agent-name">Agent 名称 <span class="req">*</span></label>
+              <input class="input" id="new-agent-name" type="text" value="售后工单助手" placeholder="例如：售后工单助手">
+            </div>
+            <div>
+              <label class="label" for="new-agent-type">Agent 类型</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="new-agent-type">
+                  <option value="conversation">对话型 · 面向用户的多轮问答</option>
+                  <option value="workflow">工作流 · 按规则编排步骤</option>
+                  <option value="analysis">分析型 · 数据与文档分析</option>
+                  <option value="creative">创作型 · 文案与内容生成</option>
+                  <option value="tool">工具型 · 围绕工具调用构建</option>
+                </select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div class="form-row--full">
+              <label class="label" for="new-agent-desc">描述</label>
+              <textarea class="textarea" id="new-agent-desc" rows="2" placeholder="说明这个 Agent 能做什么、适合谁使用">根据订单与售后政策，协助一线客服处理退换货、维修与补偿类工单，并在必要时创建工单流转。</textarea>
+            </div>
+            <div class="form-row--full">
+              <label class="label">标签</label>
+              <div class="chip-select" id="new-agent-tag-chips">
+                <button type="button" class="chip is-active"><span data-icon="check"></span>客服</button>
+                <button type="button" class="chip is-active"><span data-icon="check"></span>售后</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>订单</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>工单</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>RAG</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="sec-model">
+          <div class="form-section-head">
+            <div>
+              <div class="form-section-title"><span data-icon="cpu"></span>模型与提示词</div>
+              <p class="form-section-sub">选择推理模型并设定生成参数，系统提示词决定 Agent 的角色、边界与输出风格。</p>
+            </div>
+            <a class="panel-link" href="prompts.html">从 Prompt 模板导入<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="label" for="new-agent-model">推理模型 <span class="req">*</span></label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="new-agent-model">
+                  <option value="GPT-4o" selected>GPT-4o</option>
+                  <option value="GPT-4o Mini">GPT-4o Mini</option>
+                  <option value="Claude 3.5 Sonnet">Claude 3.5 Sonnet</option>
+                  <option value="Claude 3.5 Haiku">Claude 3.5 Haiku</option>
+                  <option value="通义千问 Qwen-Max">通义千问 Qwen-Max</option>
+                  <option value="通义千问 Qwen-Plus">通义千问 Qwen-Plus</option>
+                  <option value="智谱 GLM-4">智谱 GLM-4</option>
+                  <option value="智谱 GLM-4-Flash">智谱 GLM-4-Flash</option>
+                  <option value="DeepSeek Chat">DeepSeek Chat</option>
+                  <option value="DeepSeek Coder">DeepSeek Coder</option>
+                </select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+              <div class="hint">需具备 <span class="code-inline">model:list</span> 权限加载模型下拉数据。</div>
+            </div>
+            <div>
+              <label class="label" for="new-agent-prompt">Prompt 模板</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="new-agent-prompt">
+                  <option value="" selected>不绑定模板，直接编辑下方提示词</option>
+                  <option value="智能客服助手">智能客服助手（v2.4）</option>
+                  <option value="代码审查专家">代码审查专家（v1.6）</option>
+                  <option value="文案润色助手">文案润色助手（v1.8）</option>
+                  <option value="数据分析洞察">数据分析洞察（v1.2）</option>
+                  <option value="工单分流分类">工单分流分类（v1.4）</option>
+                  <option value="合同条款审查">合同条款审查（v1.1）</option>
+                  <option value="会议纪要整理">会议纪要整理（v1.3）</option>
+                  <option value="海外客服助手">海外客服助手（v1.0）</option>
+                  <option value="SQL 生成助手">SQL 生成助手（v1.0）</option>
+                  <option value="周报生成助手">周报生成助手（v1.1）</option>
+                  <option value="内部知识问答">内部知识问答（v1.5）</option>
+                  <option value="告警诊断模板">告警诊断模板（v0.7）</option>
+                  <option value="需求拆解模板">需求拆解模板（v1.0）</option>
+                  <option value="招聘初筛评估">招聘初筛评估（v0.3 · 草稿）</option>
+                  <option value="营销邮件撰写">营销邮件撰写（v0.2 · 草稿）</option>
+                </select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="new-agent-temp">温度 Temperature</label>
+              <div class="range-row">
+                <input class="range" id="new-agent-temp" type="range" min="0" max="1" step="0.1" value="0.4" aria-label="温度">
+                <span class="range-val" id="new-agent-temp-val">0.4</span>
+              </div>
+              <div class="hint">售后与客服场景建议 0.2 ~ 0.5，保持回答稳定。</div>
+            </div>
+            <div>
+              <label class="label" for="new-agent-max">最大输出 Token</label>
+              <input class="input" id="new-agent-max" type="number" value="2048" min="256" max="8192">
+              <div class="hint">包含最终回复，工具调用参数不计入。</div>
+            </div>
+            <div class="form-row--full">
+              <label class="label" for="new-agent-system">系统提示词</label>
+              <textarea class="textarea" id="new-agent-system" rows="5" placeholder="定义 Agent 的角色、知识边界与回答格式">你是辰光 Agent 平台的售后工单助手。请先确认用户的订单号与诉求类型，再依据知识库中的售后政策给出处理方案。涉及退款、赔付等承诺时，必须说明审核时限并建议由人工复核；无法确认的信息不要编造。</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="sec-knowledge">
+          <div class="form-section-head">
+            <div>
+              <div class="form-section-title"><span data-icon="database"></span>知识与工具</div>
+              <p class="form-section-sub">为 Agent 挂载可检索的知识库与可调用的工具，提升回答准确性与执行能力。</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row--full">
+              <label class="label">知识库</label>
+              <div class="chip-select" id="new-agent-kb-chips">
+                <button type="button" class="chip is-active"><span data-icon="check"></span>产品帮助中心</button>
+                <button type="button" class="chip is-active"><span data-icon="check"></span>售后服务 FAQ 库</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>公司规章制度</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>技术知识库</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>合同模板库</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>行业研报库</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>客服话术库</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>培训课件库</button>
+              </div>
+              <div class="hint">挂载后使用知识库的检索策略（混合检索 · Top K 5 · 阈值 0.72）。</div>
+            </div>
+            <div class="form-row--full">
+              <label class="label">工具</label>
+              <div class="chip-select" id="new-agent-tool-chips">
+                <button type="button" class="chip"><span data-icon="plus"></span>天气查询</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>网络搜索</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>计算器</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>代码执行器</button>
+                <button type="button" class="chip is-active"><span data-icon="check"></span>订单查询</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>企业微信通知</button>
+                <button type="button" class="chip is-active"><span data-icon="check"></span>工单创建</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>CRM 客户查询</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>文件解析</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>发送邮件</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>日历日程</button>
+                <button type="button" class="chip"><span data-icon="plus"></span>电子签章</button>
+              </div>
+              <div class="hint">模型会根据工具描述决定是否调用；工具需处于「已启用」状态。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="sec-publish">
+          <div class="form-section-head">
+            <div>
+              <div class="form-section-title"><span data-icon="message-square"></span>对话与发布设置</div>
+              <p class="form-section-sub">设置欢迎语与建议问题，并确认发布后的版本号。</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row--full">
+              <label class="label" for="new-agent-welcome">欢迎语</label>
+              <input class="input" id="new-agent-welcome" type="text" value="你好，我是售后工单助手。请提供订单号与遇到的问题，我来帮你处理。">
+            </div>
+            <div>
+              <label class="label" for="new-agent-version">发布版本号</label>
+              <input class="input mono" id="new-agent-version" type="text" value="v1.0" readonly>
+            </div>
+            <div>
+              <label class="label" for="new-agent-status">发布后状态</label>
+              <div class="select-wrap select-wrap--block">
+                <select class="select" id="new-agent-status"><option>立即启用（运行中）</option><option>仅保存为草稿</option></select>
+                <span class="select-caret" data-icon="chevron-down"></span>
+              </div>
+            </div>
+            <div class="form-row--full">
+              <label class="switch"><input type="checkbox" checked><span>开启流式输出，降低首字等待时间</span></label>
+              <label class="switch"><input type="checkbox" checked><span>记录完整调用链路，便于对话日志回放</span></label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="editor-side">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">实时预览</h2>
+              <p class="panel-sub">随左侧配置实时更新</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="agent-preview-head">
+              <span class="avatar avatar--lg avatar--a"><span data-icon="bot"></span></span>
+              <div>
+                <strong id="preview-agent-name">售后工单助手</strong>
+                <span><span id="preview-agent-type">对话型</span> · <span id="preview-agent-model">GPT-4o</span></span>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="chat-preview">
+              <div class="bubble bubble--bot" id="preview-welcome">你好，我是售后工单助手。请提供订单号与遇到的问题，我来帮你处理。</div>
+              <div class="bubble bubble--user">订单 CG202612180042 的包裹显示运输中，我想改成退货，可以吗？</div>
+              <div class="bubble bubble--bot">可以。该订单尚未签收，支持签收后 7 天内申请退货。我可以先为你查询物流状态，再引导你提交退货申请。</div>
+              <div class="suggest-row">
+                <span class="suggest">查询订单 CG202612180042</span>
+                <span class="suggest">退换货需要哪些条件？</span>
+              </div>
+            </div>
+            <p class="hint" id="preview-agent-desc">根据订单与售后政策，协助一线客服处理退换货、维修与补偿类工单，并在必要时创建工单流转。</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">发布检查</h2>
+              <p class="panel-sub">发布前请确认以下配置</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="config-list">
+              <div class="config-row"><span class="config-label"><span data-icon="cpu"></span>推理模型</span><span class="config-value">已选择</span></div>
+              <div class="config-row"><span class="config-label"><span data-icon="file-text"></span>系统提示词</span><span class="config-value">已填写</span></div>
+              <div class="config-row"><span class="config-label"><span data-icon="database"></span>知识库</span><span class="config-value" id="preview-check-kb">2 个已挂载</span></div>
+              <div class="config-row"><span class="config-label"><span data-icon="wrench"></span>工具</span><span class="config-value" id="preview-check-tools">2 个已挂载</span></div>
+              <div class="config-row"><span class="config-label"><span data-icon="git-branch"></span>发布版本</span><span class="config-value" id="preview-check-version">v1.0</span></div>
+            </div>
+            <div class="callout callout--info mt-12"><span data-icon="info"></span><span>发布后可在「Agent 详情」继续测试对话与配置回滚；所有变更会记录到审计日志。</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

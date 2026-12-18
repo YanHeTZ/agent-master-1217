@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 告警规则</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-alerts" data-default-view="admin" data-title="告警规则" data-crumb="系统管理>告警规则">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">告警规则</h1>
+        <p class="page-sub">为模型调用、Agent 响应、知识库索引与费用设置阈值规则，异常发生时通过企业微信、邮件或短信通知值班人员。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已刷新全部告警规则的评估状态（原型演示）"><span data-icon="refresh"></span><span>刷新状态</span></button>
+        <button type="button" class="btn btn--primary" id="create-alert-btn"><span data-icon="plus"></span><span>新建规则</span></button>
+      </div>
+    </div>
+
+    <div class="callout callout--warn role-callout" id="alert-firing-callout">
+      <span data-icon="alert-triangle"></span>
+      <span><strong>2 条规则正在触发中：</strong>「模型调用失败率异常」于 09:36 触发（失败率 6.8%），「Agent 响应超时」于 09:31 触发（P95 延迟 9.2s）。通知已通过企业微信发送给值班人员。</span>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="bell"></span>规则总数</div>
+        <div class="stat-value" data-stat="total">6 <small>条</small></div>
+        <div class="stat-foot"><span class="delta-note">覆盖模型、Agent、知识库与费用</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="alert-triangle"></span>触发中</div>
+        <div class="stat-value" data-stat="firing">2 <small>条</small></div>
+        <div class="stat-foot"><span class="delta-note">需要关注并处理</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>正常</div>
+        <div class="stat-value" data-stat="ok">3 <small>条</small></div>
+        <div class="stat-foot"><span class="delta-note">指标处于阈值范围内</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="minus"></span>已静默</div>
+        <div class="stat-value" data-stat="muted">1 <small>条</small></div>
+        <div class="stat-foot"><span class="delta-note">Token 消耗突增静默至 12-20</span></div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head panel-head--bordered">
+        <div>
+          <h2 class="panel-title">规则列表</h2>
+          <p class="panel-sub">静默后不再发送通知，可随时恢复；删除操作不可恢复</p>
+        </div>
+      </div>
+      <div class="panel-body panel-body--flush">
+        <div id="alert-table"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

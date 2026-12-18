@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 会话详情</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="conversation-detail" data-default-view="admin" data-title="会话详情" data-crumb="对话日志>退换货政策咨询">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="panel agent-hero" id="conv-hero"></div>
+    <div class="conv-summary-slot" id="conv-summary"></div>
+
+    <div class="conv-layout">
+      <section class="panel">
+        <div class="panel-head panel-head--bordered">
+          <div>
+            <h2 class="panel-title">对话记录</h2>
+            <p class="panel-sub" id="conv-record-sub">共 4 轮 · 用户与助手的完整消息，以及每轮的检索、工具与模型消耗</p>
+          </div>
+          <span class="tag" id="conv-channel-tag">Web 组件</span>
+        </div>
+        <div class="thread" id="conv-thread"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head panel-head--bordered">
+          <div>
+            <h2 class="panel-title">调用链路</h2>
+            <p class="panel-sub" id="conv-trace-sub">从接收请求到返回响应的 7 个步骤，包含检索命中与工具调用</p>
+          </div>
+          <span class="code-chip" id="conv-trace-duration">Trace · 2.4s</span>
+        </div>
+        <div class="trace-list" id="conv-trace"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

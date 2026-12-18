@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 工作台</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="dashboard" data-default-view="admin" data-title="工作台" data-crumb="工作台">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">工作台</h1>
+        <p class="page-sub">2026 年 12 月 18 日 星期五 · 早上好，这里是平台今日的运行态势、资源用量与近期变更。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="日报已生成，包含今日调用、费用与告警摘要（原型演示）" data-toast-tone="success"><span data-icon="download"></span><span>导出日报</span></button>
+        <a class="btn btn--primary" href="agent-create.html" data-permission="agent:create"><span data-icon="plus"></span><span>新建 Agent</span></a>
+      </div>
+    </div>
+
+    <section class="dawn" aria-label="今日运行态势">
+      <svg class="dawn-arcs" viewBox="0 0 430 260" fill="none" aria-hidden="true">
+        <path class="da-arc da-arc--strong" d="M40 250a175 175 0 0 1 350 0"/>
+        <path class="da-arc" d="M90 250a125 125 0 0 1 250 0"/>
+        <path class="da-arc" d="M140 250a75 75 0 0 1 150 0"/>
+        <path class="da-horizon" d="M4 250h422"/>
+        <path class="da-arc" d="M215 250v-22M80 250v-10M350 250v-10"/>
+        <circle class="da-dot" cx="215" cy="168" r="10"/>
+      </svg>
+      <div class="dawn-copy">
+        <div class="dawn-kicker">
+          <span class="pulse-dot"></span><span>今日运行态势</span><span class="dawn-kicker-sep">/</span><span>实时汇总</span><span class="dawn-kicker-sep">/</span><span>核心服务运行正常</span>
+        </div>
+        <div class="dawn-figure-row">
+          <div class="dawn-figure">128,460</div>
+          <div class="dawn-figure-side">
+            <div class="dawn-figure-label">今日调用总量（次）</div>
+            <span class="dawn-delta"><span data-icon="trending-up"></span>12.8% 较昨日</span>
+          </div>
+        </div>
+        <div class="dawn-kpis">
+          <div class="dawn-kpi"><span>在线 Agent</span><strong>10 <small>/ 14</small></strong></div>
+          <div class="dawn-kpi"><span>平均成功率</span><strong>97.6% <em>+0.9%</em></strong></div>
+          <div class="dawn-kpi"><span>今日估算费用</span><strong>¥386.20 <em>-4.2%</em></strong></div>
+        </div>
+      </div>
+      <div class="dawn-side">
+        <div class="dawn-wave" id="dawn-wave"></div>
+        <div class="dawn-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <div class="dawn-live">
+          <span data-icon="check-circle"></span><span>模型供应商、知识库索引与工具服务运行正常</span><em>更新于 06:42</em>
+        </div>
+      </div>
+    </section>
+
+    <div class="dash-grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">近 7 天调用趋势</h2>
+            <p class="panel-sub">全部 Agent 的对话调用次数 · 12-12 至 12-18，今日达到 128,460 次</p>
+          </div>
+          <a class="panel-link" href="analytics.html">查看数据统计<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body dash-chart"><div id="dash-trend"></div></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Agent 调用排行</h2>
+            <p class="panel-sub">近 7 日调用量前 5 名</p>
+          </div>
+          <a class="panel-link" href="agents.html">全部 Agent<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body" id="rank-list"></div>
+      </section>
+    </div>
+
+    <div class="dash-grid-3">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">模型调用分布</h2>
+            <p class="panel-sub">近 7 日各模型调用次数 · 合计 718,580</p>
+          </div>
+          <a class="panel-link" href="models.html">模型管理<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body" id="model-usage"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">最近告警</h2>
+            <p class="panel-sub">2 条规则触发中，1 条需要关注</p>
+          </div>
+          <a class="panel-link" href="system-alerts.html">告警规则<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body" id="dash-alerts"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">最近发布</h2>
+            <p class="panel-sub">Agent 版本与角色权限变更</p>
+          </div>
+          <a class="panel-link" href="system-audit.html">审计日志<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body" id="dash-feed"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-dashboard.js"></script>
+</body>
+</html>

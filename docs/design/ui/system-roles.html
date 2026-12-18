@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 角色管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-roles" data-default-view="admin" data-title="角色管理" data-crumb="系统管理>角色管理" data-page-permission="role:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">角色管理</h1>
+        <p class="page-sub">把权限码组合成角色并分配给用户。角色的权限变更将在用户的下一次请求立即生效。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--primary" id="create-role-btn" data-permission="role:create"><span data-icon="plus"></span><span>新建角色</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="shield"></span>角色总数</div>
+        <div class="stat-value">6 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">2 个内置 · 4 个自定义</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="lock"></span>内置角色</div>
+        <div class="stat-value">2 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">admin（*）与 operator（19 项）</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="key-round"></span>权限项</div>
+        <div class="stat-value">46 <small>项</small></div>
+        <div class="stat-foot"><span class="delta-note">含 1 项通配 * 与 1 项预留 user:update</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="users"></span>已绑定用户</div>
+        <div class="stat-value">13 <small>人</small></div>
+        <div class="stat-foot"><span class="delta-note">一个用户可同时拥有多个角色</span></div>
+      </div>
+    </div>
+
+    <div class="callout callout--warn role-callout">
+      <span data-icon="alert-triangle"></span>
+      <span><strong>内置角色由种子数据管理：</strong><code class="code-inline">admin</code> 与 <code class="code-inline">operator</code> 的权限绑定会在每次执行 <code class="code-inline">init_data.py</code> 或启动引导时被重置为定义值。如需长期定制权限，请新建自定义角色；自定义角色与已分配的用户不受同步影响。</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="role-table"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

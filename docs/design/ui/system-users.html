@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 用户管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="system-users" data-default-view="admin" data-title="用户管理" data-crumb="系统管理>用户管理" data-page-permission="user:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">用户管理</h1>
+        <p class="page-sub">维护平台账号的启用状态与角色归属。用户的有效权限是其所有角色权限码的并集。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已同步用户列表中（原型演示）"><span data-icon="refresh"></span><span>刷新</span></button>
+        <button type="button" class="btn btn--primary" id="create-user-btn" data-permission="user:create"><span data-icon="user-plus"></span><span>新建用户</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="users"></span>全部用户</div>
+        <div class="stat-value" data-stat="total">13 <small>人</small></div>
+        <div class="stat-foot"><span class="delta-note">含内置演示账号 admin / operator</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>已启用</div>
+        <div class="stat-value" data-stat="active">12 <small>人</small></div>
+        <div class="stat-foot"><span class="delta-note">可正常登录并访问授权资源</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="lock"></span>已禁用</div>
+        <div class="stat-value" data-stat="disabled">1 <small>人</small></div>
+        <div class="stat-foot"><span class="delta-note">禁用后即使 token 未过期也返回 401</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="shield"></span>管理员角色</div>
+        <div class="stat-value" data-stat="admins">2 <small>人</small></div>
+        <div class="stat-foot"><span class="delta-note">admin 角色绑定通配权限 *</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="user-search" type="search" placeholder="搜索姓名、用户名、邮箱或角色" aria-label="搜索用户">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="user-role" aria-label="按角色筛选"><option value="">全部角色</option></select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="user-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="true">启用</option>
+          <option value="false">已禁用</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="user-count">共 13 位用户</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="user-table"></div>
+        <div id="user-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

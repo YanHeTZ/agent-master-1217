@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 工具管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="tools" data-default-view="admin" data-title="工具管理" data-crumb="工具管理" data-page-permission="tool:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">工具管理</h1>
+        <p class="page-sub">把外部系统能力注册为 Agent 可调用的工具：配置 HTTP API、内置能力或自定义函数，并在线调试。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已刷新工具运行指标（原型演示）"><span data-icon="refresh"></span><span>刷新指标</span></button>
+        <button type="button" class="btn btn--primary" id="register-tool-btn" data-permission="tool:create"><span data-icon="plus"></span><span>注册工具</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="wrench"></span>已注册工具</div>
+        <div class="stat-value">12 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">HTTP API 7 · 内置 3 · 自定义 2</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>已启用</div>
+        <div class="stat-value">10 <small>/ 12</small></div>
+        <div class="stat-foot"><span class="delta-note">代码执行器、电子签章已停用</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="zap"></span>近 7 日调用</div>
+        <div class="stat-value">4,261 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+14.2%</span><span class="spark" data-spark="420,480,510,560,600,640,700"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>平均成功率</div>
+        <div class="stat-value">97.3 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+0.5%</span><span class="delta-note">按调用量加权 · 平均延迟 227 ms</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="tool-search" type="search" placeholder="搜索工具名称、函数名或描述" aria-label="搜索工具">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="tool-type" aria-label="按类型筛选">
+          <option value="">全部类型</option>
+          <option value="http_api">HTTP API</option>
+          <option value="builtin">内置工具</option>
+          <option value="custom_function">自定义函数</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="tool-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="enabled">已启用</option>
+          <option value="disabled">已停用</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="tool-count">共 12 个工具</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="tool-table"></div>
+        <div id="tool-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

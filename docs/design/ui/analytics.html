@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 数据统计</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="analytics" data-default-view="admin" data-title="数据统计" data-crumb="数据统计">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">数据统计</h1>
+        <p class="page-sub">统计周期 2026-12-12 至 2026-12-18 · 汇总调用量、Token 消耗、估算费用与 Agent 效果评估。</p>
+      </div>
+      <div class="page-actions">
+        <div class="segmented" role="group" aria-label="统计周期">
+          <button type="button" class="seg-btn is-active" data-period="7d">近 7 天</button>
+          <button type="button" class="seg-btn" data-period="30d">近 30 天</button>
+          <button type="button" class="seg-btn" data-period="quarter">本季度</button>
+        </div>
+        <button type="button" class="btn btn--outline" data-toast="统计报表已导出为 XLSX（原型演示）"><span data-icon="download"></span><span>导出报表</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band stat-band--5">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>总调用量</div>
+        <div class="stat-value">718,580 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+11.4%</span><span class="delta-note">环比上周</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="layers"></span>总 Token</div>
+        <div class="stat-value">22.8M</div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+9.6%</span><span class="delta-note">输入 17.6M · 输出 5.2M</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="wallet"></span>估算费用</div>
+        <div class="stat-value">¥1,842.60</div>
+        <div class="stat-foot"><span class="delta delta--down"><span data-icon="arrow-down-right"></span>-3.8%</span><span class="delta-note">单次约 ¥0.0026</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>平均成功率</div>
+        <div class="stat-value">97.4 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+0.7%</span><span class="delta-note">目标 ≥ 95%</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="message-square"></span>平均满意度</div>
+        <div class="stat-value">92.6 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+1.2%</span><span class="delta-note">来自 14,860 次评价</span></div>
+      </div>
+    </div>
+
+    <div class="analytics-charts">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">每日调用量趋势</h2>
+            <p class="panel-sub">12-12 至 12-18 · 周末回落、工作日持续攀升，今日达到 128,460 次</p>
+          </div>
+          <span class="tag">单位：次</span>
+        </div>
+        <div class="panel-body dash-chart">
+          <div id="analytics-trend"></div>
+        </div>
+        <div class="chart-foot"><i class="legend-swatch legend-blue"></i><span>每日调用量</span><span class="spacer"></span><span>峰值 12-18 · 128,460 次</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">模型调用量分布</h2>
+            <p class="panel-sub">按模型汇总近 7 天调用次数</p>
+          </div>
+          <a class="panel-link" href="models.html">模型管理<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body">
+          <div id="model-mix"></div>
+        </div>
+        <div class="chart-foot"><span>通义千问系列合计占比 36.3%，GPT-4o 单模型费用最高（¥524.60）。</span></div>
+      </section>
+    </div>
+
+    <div class="analytics-bottom">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">按 Agent 效果评估</h2>
+            <p class="panel-sub">调用量前 5 名 Agent 的成功率、满意度与响应耗时</p>
+          </div>
+          <a class="panel-link" href="agents.html">Agent 管理<span data-icon="arrow-up-right"></span></a>
+        </div>
+        <div class="panel-body panel-body--flush">
+          <div id="eval-table"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">调用时段热力图</h2>
+            <p class="panel-sub">近 7 天 × 每 2 小时调用热度，工作日 10:00–16:00 为高峰</p>
+          </div>
+        </div>
+        <div class="panel-body" id="heatmap"></div>
+        <div class="panel-body">
+          <p class="heat-note"><span>数据口径：按会话首条消息时间聚合</span><span>峰值：周三 14:00–16:00</span></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-dashboard.js"></script>
+</body>
+</html>

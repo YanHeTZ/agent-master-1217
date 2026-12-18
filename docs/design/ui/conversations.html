@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 对话日志</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="conversations" data-default-view="admin" data-title="对话日志" data-crumb="对话日志">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">对话日志</h1>
+        <p class="page-sub">回放每一次会话，查看知识检索、工具调用与模型推理的完整链路，定位回答偏差与性能瓶颈。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已导出近 24 小时对话日志为 CSV（原型演示）"><span data-icon="download"></span><span>导出日志</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="message-square"></span>今日会话</div>
+        <div class="stat-value">2,536 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+10.6%</span><span class="spark" data-spark="180,196,204,215,228,236,241"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="layers"></span>平均轮次</div>
+        <div class="stat-value">4.6 <small>轮</small></div>
+        <div class="stat-foot"><span class="delta-note">较上周 +0.3 轮 · 每轮含多次调用</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>平均满意度</div>
+        <div class="stat-value">92.1 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+1.2%</span><span class="delta-note">满意 1,842 · 一般 128 · 不满意 30</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="clock"></span>平均耗时</div>
+        <div class="stat-value">2.3 <small>s</small></div>
+        <div class="stat-foot"><span class="delta delta--down"><span data-icon="arrow-down-right"></span>-0.3s</span><span class="delta-note">P95 6.8s</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="conv-search" type="search" placeholder="搜索会话 ID、标题、Agent 或用户" aria-label="搜索会话">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="conv-agent" aria-label="按 Agent 筛选"><option value="">全部 Agent</option></select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="conv-sat" aria-label="按满意度筛选">
+          <option value="">全部满意度</option>
+          <option value="满意">满意</option>
+          <option value="一般">一般</option>
+          <option value="未评价">未评价</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="conv-count">共 14 条会话</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="conv-table"></div>
+        <div id="conv-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

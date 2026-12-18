@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 403 无权限</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="403" data-default-view="operator" data-title="无权限访问" data-crumb="403 无权限访问">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="forbidden-wrap">
+      <div class="forbidden-art" aria-hidden="true">
+        <svg viewBox="0 0 420 240" fill="none">
+          <path class="fa-arc" d="M40 200a170 170 0 0 1 340 0" stroke-width="1.5"/>
+          <path class="fa-arc fa-arc--soft" d="M85 200a125 125 0 0 1 250 0" stroke-width="1.5"/>
+          <path class="fa-arc fa-arc--soft" d="M130 200a80 80 0 0 1 160 0" stroke-width="1.5"/>
+          <path class="fa-horizon" d="M14 200h392" stroke-width="1.5"/>
+          <path class="fa-tick" d="M40 200v-12M90 200v-8M130 200v-12M170 200v-8M210 200v-16M250 200v-8M290 200v-12M330 200v-8M380 200v-12" stroke-width="1.5"/>
+          <circle class="fa-sun" cx="210" cy="150" r="18"/>
+          <text x="210" y="92" text-anchor="middle" class="fa-code">403</text>
+        </svg>
+        <div class="forbidden-art-caption">当前视角：运营人员 · operator</div>
+      </div>
+      <div class="forbidden-copy">
+        <span class="forbidden-kicker"><span data-icon="lock"></span><span>访问受限 · Access Restricted</span></span>
+        <h1>该页面暂未向你开放</h1>
+        <p>你正在访问「系统管理 › 用户管理」，但当前账号没有访问该页面所需的权限。权限判定在后端接口执行，前端隐藏菜单与拦截路由只是体验优化。</p>
+        <div class="forbidden-checks">
+          <span class="forbidden-check"><em>所需权限</em><code>user:list</code></span>
+          <span class="forbidden-check"><em>当前角色</em><b>运营人员 · operator（19 项业务权限）</b></span>
+          <span class="forbidden-check"><em>处理方式</em><b>联系管理员为你的角色分配 user:list 与 role:list</b></span>
+        </div>
+        <div class="forbidden-actions">
+          <a class="btn btn--primary" href="dashboard.html"><span data-icon="layout-dashboard"></span><span>返回工作台</span></a>
+          <a class="btn btn--outline" href="login.html"><span data-icon="rotate"></span><span>切换账号</span></a>
+          <a class="btn btn--ghost" href="index.html"><span data-icon="grid"></span><span>查看原型索引</span></a>
+        </div>
+        <div class="forbidden-tips">
+          <span class="forbidden-tip"><span data-icon="check-circle"></span>试试可访问的页面：</span>
+          <a href="agents.html">Agent 管理</a>
+          <a href="knowledge.html">知识库</a>
+          <a href="analytics.html">数据统计</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-ops.js"></script>
+</body>
+</html>

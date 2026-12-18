@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 模型供应商</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="providers" data-default-view="admin" data-title="模型供应商" data-crumb="模型管理>模型供应商" data-page-permission="provider:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">模型供应商</h1>
+        <p class="page-sub">接入并管理模型服务端点与访问凭证，定期检查连通性，确保 Agent 推理链路稳定。</p>
+      </div>
+      <div class="page-actions">
+        <div class="page-tabs" aria-label="模型管理子页面">
+          <a class="page-tab" href="models.html"><span data-icon="cpu"></span>模型列表</a>
+          <a class="page-tab is-active" href="providers.html"><span data-icon="server"></span>模型供应商</a>
+        </div>
+        <button type="button" class="btn btn--primary" id="add-provider-btn" data-permission="provider:create"><span data-icon="plus"></span><span>新增供应商</span></button>
+      </div>
+    </div>
+
+    <div class="callout callout--info role-callout">
+      <span data-icon="info"></span>
+      <span><strong>权限提示：</strong>加载供应商数据需要 <span class="code-inline">provider:list</span>；新建与编辑模型时需同时具备 <span class="code-inline">provider:list</span> 与 <span class="code-inline">model:create</span> / <span class="code-inline">model:update</span>。当前视角为运营人员时仅可查看列表。</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="provider-search" type="search" placeholder="搜索供应商名称、端点或类型" aria-label="搜索供应商">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="provider-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="connected">已连接</option>
+          <option value="pending">待验证</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="provider-count">共 6 个供应商</span>
+    </div>
+
+    <div class="provider-grid" id="provider-grid"></div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

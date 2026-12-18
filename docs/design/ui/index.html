@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · UI 原型总览</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="gallery-body">
+  <div class="gallery-wrap">
+    <header class="gallery-top">
+      <a class="brand" href="index.html" aria-label="辰光 Agent 原型索引">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M5 23.5a11 11 0 0 1 22 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2.5 23.5h27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 7.5v3M8.6 10.4l1.9 2M23.4 10.4l-1.9 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16" cy="19" r="3.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>辰光 Agent</strong><span>UI Prototype · V3.0</span></span>
+      </a>
+      <div class="gallery-top-links">
+        <a class="btn btn--outline btn--sm" href="index.html#system"><span data-icon="grid"></span><span>页面目录</span></a>
+        <a class="btn btn--primary btn--sm" href="login.html"><span data-icon="log-in"></span><span>从登录页开始</span></a>
+      </div>
+    </header>
+
+    <section class="gallery-hero">
+      <div>
+        <span class="gallery-pill"><span data-icon="sparkles"></span>辰光 Agent 平台 · 全量 UI 静态原型</span>
+        <h1>极昼蓝下的<br>企业智能体运营台</h1>
+        <p>围绕「模型、Prompt、知识库、工具、Agent 全生命周期 + RBAC 权限治理」构建的商用科技风界面。以浅蓝晨光为视觉主线，用清晰的层级、克制的色彩与可验证的权限视角，把复杂运营工作变得可读、可控、可追溯。</p>
+        <div class="gallery-meta-row">
+          <span class="gallery-meta-pill"><span data-icon="grid"></span>25 个页面</span>
+          <span class="gallery-meta-pill"><span data-icon="code"></span>HTML / CSS / JS 独立文件</span>
+          <span class="gallery-meta-pill"><span data-icon="eye"></span>支持 admin / operator / 只读视角切换</span>
+          <span class="gallery-meta-pill"><span data-icon="download"></span>1440×900 @2x 高清 PNG</span>
+        </div>
+      </div>
+
+      <aside class="token-panel" aria-label="设计令牌">
+        <svg class="token-panel-art" viewBox="0 0 300 240" fill="none" aria-hidden="true">
+          <path class="tp-arc tp-arc--strong" d="M30 220a120 120 0 0 1 240 0"/>
+          <path class="tp-arc" d="M70 220a80 80 0 0 1 160 0"/>
+          <path class="tp-arc" d="M110 220a40 40 0 0 1 80 0"/>
+          <path class="tp-arc" d="M8 220h284"/>
+          <circle class="tp-sun" cx="150" cy="166" r="12"/>
+        </svg>
+        <h2><span data-icon="sparkles"></span>极昼蓝 · Polar Daylight</h2>
+        <p>浅蓝画布承载高密度运营数据；深墨蓝托住关键指标；图表仅使用经过校验的蓝 / 青 / 琥珀三色，全程不使用红色与粉色。</p>
+        <div class="token-swatches">
+          <div class="token-swatch"><i class="sw-ink"></i><b>#0E2742</b><span>玄墨 Ink</span></div>
+          <div class="token-swatch"><i class="sw-blue"></i><b>#1668C7</b><span>辰光蓝</span></div>
+          <div class="token-swatch"><i class="sw-sky"></i><b>#4FA8E8</b><span>晴空</span></div>
+          <div class="token-swatch"><i class="sw-ice"></i><b>#BFE0F8</b><span>冰蓝</span></div>
+          <div class="token-swatch"><i class="sw-paper"></i><b>#F2F7FC</b><span>冰纸</span></div>
+        </div>
+        <div class="token-panel-foot">
+          <span>字体：Bahnschrift + Microsoft YaHei UI</span>
+          <code>1440 × 900 @2x</code>
+        </div>
+      </aside>
+    </section>
+
+    <section class="gallery-section" id="overview">
+      <div class="gallery-section-head">
+        <h2>认证与总览</h2>
+        <span>进入平台的入口、运行态势与个人视图</span>
+        <span class="count">03 PAGES</span>
+      </div>
+      <div class="gallery-grid">
+        <a class="gallery-card" href="login.html">
+          <div class="gallery-thumb"><img src="screenshots/01-login.png" alt="登录页原型截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">01</span><span class="gallery-name">登录</span></div><p class="gallery-desc">分屏品牌舞台 + 验证码登录 + 演示账号一键填充</p><div class="gallery-foot"><span class="gallery-path">/login</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="dashboard.html">
+          <div class="gallery-thumb"><img src="screenshots/02-dashboard.png" alt="工作台原型截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">02</span><span class="gallery-name">工作台</span></div><p class="gallery-desc">晨光态势主屏 + 趋势、排行、模型分布、告警与发布动态</p><div class="gallery-foot"><span class="gallery-path">/</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="profile.html">
+          <div class="gallery-thumb"><img src="screenshots/25-profile.png" alt="个人中心原型截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">25</span><span class="gallery-name">个人中心</span></div><p class="gallery-desc">账号身份、角色与 46 项权限码清单、账户安全与通知偏好</p><div class="gallery-foot"><span class="gallery-path">/profile</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="assets">
+      <div class="gallery-section-head">
+        <h2>智能体资产</h2>
+        <span>Agent、Prompt、知识库与工具的编排与运营</span>
+        <span class="count">09 PAGES</span>
+      </div>
+      <div class="gallery-grid">
+        <a class="gallery-card" href="agents.html">
+          <div class="gallery-thumb"><img src="screenshots/03-agents.png" alt="Agent 管理列表截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">03</span><span class="gallery-name">Agent 管理</span></div><p class="gallery-desc">14 个 Agent 的列表、状态、调用量、成功率与启停操作</p><div class="gallery-foot"><span class="gallery-path">/agents</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="agent-detail.html">
+          <div class="gallery-thumb"><img src="screenshots/04-agent-detail.png" alt="Agent 详情截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">04</span><span class="gallery-name">Agent 详情</span></div><p class="gallery-desc">编排配置、系统提示词、版本记录、运行指标与对话预览</p><div class="gallery-foot"><span class="gallery-path">/agents/:id</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="agent-create.html">
+          <div class="gallery-thumb"><img src="screenshots/05-agent-create.png" alt="创建 Agent 截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">05</span><span class="gallery-name">创建 Agent</span></div><p class="gallery-desc">分步表单、模型参数、知识工具挂载与实时预览</p><div class="gallery-foot"><span class="gallery-path">/agents/create</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="prompts.html">
+          <div class="gallery-thumb"><img src="screenshots/08-prompts.png" alt="Prompt 管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">08</span><span class="gallery-name">Prompt 管理</span></div><p class="gallery-desc">15 个模板卡片、分类筛选、版本记录与发布操作</p><div class="gallery-foot"><span class="gallery-path">/prompts</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="prompt-editor.html">
+          <div class="gallery-thumb"><img src="screenshots/09-prompt-editor.png" alt="Prompt 编辑器截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">09</span><span class="gallery-name">Prompt 编辑</span></div><p class="gallery-desc">模板正文、变量自动识别、示例渲染预览与版本列表</p><div class="gallery-foot"><span class="gallery-path">/prompts/:id/edit</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="knowledge.html">
+          <div class="gallery-thumb"><img src="screenshots/10-knowledge.png" alt="知识库列表截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">10</span><span class="gallery-name">知识库</span></div><p class="gallery-desc">8 个知识库卡片：文档数、分段数、索引健康度与检索策略</p><div class="gallery-foot"><span class="gallery-path">/knowledge</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="knowledge-detail.html">
+          <div class="gallery-thumb"><img src="screenshots/11-knowledge-detail.png" alt="知识库详情截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">11</span><span class="gallery-name">知识库详情</span></div><p class="gallery-desc">文档管理、上传与失败重试、分段预览、检索测试与配置</p><div class="gallery-foot"><span class="gallery-path">/knowledge/:id</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="tools.html">
+          <div class="gallery-thumb"><img src="screenshots/12-tools.png" alt="工具管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">12</span><span class="gallery-name">工具管理</span></div><p class="gallery-desc">HTTP API、内置工具与自定义函数的注册、启停与测试</p><div class="gallery-foot"><span class="gallery-path">/tools</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="tool-detail.html">
+          <div class="gallery-thumb"><img src="screenshots/13-tool-detail.png" alt="工具详情截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">13</span><span class="gallery-name">工具详情</span></div><p class="gallery-desc">接口配置、参数与 Function Calling 定义、在线测试控制台</p><div class="gallery-foot"><span class="gallery-path">/tools/:id</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="insight">
+      <div class="gallery-section-head">
+        <h2>模型、日志与洞察</h2>
+        <span>模型接入、对话链路回放与用量分析</span>
+        <span class="count">05 PAGES</span>
+      </div>
+      <div class="gallery-grid">
+        <a class="gallery-card" href="models.html">
+          <div class="gallery-thumb"><img src="screenshots/06-models.png" alt="模型管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">06</span><span class="gallery-name">模型管理</span></div><p class="gallery-desc">10 个模型的上下文、能力标签、计费单价与连通性测试</p><div class="gallery-foot"><span class="gallery-path">/models</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="providers.html">
+          <div class="gallery-thumb"><img src="screenshots/07-providers.png" alt="模型供应商截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">07</span><span class="gallery-name">模型供应商</span></div><p class="gallery-desc">6 家供应商卡片：连接状态、端点、延迟与测试连接</p><div class="gallery-foot"><span class="gallery-path">/models/providers</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="conversations.html">
+          <div class="gallery-thumb"><img src="screenshots/14-conversations.png" alt="对话日志截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">14</span><span class="gallery-name">对话日志</span></div><p class="gallery-desc">14 条会话的 Token、费用、满意度、耗时与筛选</p><div class="gallery-foot"><span class="gallery-path">/conversations</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="conversation-detail.html">
+          <div class="gallery-thumb"><img src="screenshots/15-conversation-detail.png" alt="会话详情截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">15</span><span class="gallery-name">会话详情</span></div><p class="gallery-desc">对话回放 + 7 步调用链路：检索命中、工具调用与模型推理</p><div class="gallery-foot"><span class="gallery-path">/conversations/:id</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="analytics.html">
+          <div class="gallery-thumb"><img src="screenshots/16-analytics.png" alt="数据统计截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">16</span><span class="gallery-name">数据统计</span></div><p class="gallery-desc">KPI 指标带、调用趋势、模型分布、效果评估与热力图</p><div class="gallery-foot"><span class="gallery-path">/analytics</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="system">
+      <div class="gallery-section-head">
+        <h2>系统管理与异常态</h2>
+        <span>RBAC 权限治理、安全运维与 403 越权访问</span>
+        <span class="count">08 PAGES</span>
+      </div>
+      <div class="gallery-grid">
+        <a class="gallery-card" href="system-users.html">
+          <div class="gallery-thumb"><img src="screenshots/17-system-users.png" alt="用户管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">17</span><span class="gallery-name">用户管理</span></div><p class="gallery-desc">用户列表、状态、角色标签、新建用户与分配角色弹窗</p><div class="gallery-foot"><span class="gallery-path">/system/users</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-roles.html">
+          <div class="gallery-thumb"><img src="screenshots/18-system-roles.png" alt="角色管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">18</span><span class="gallery-name">角色管理</span></div><p class="gallery-desc">内置与自定义角色、按模块分组的权限分配弹窗</p><div class="gallery-foot"><span class="gallery-path">/system/roles</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-permissions.html">
+          <div class="gallery-thumb"><img src="screenshots/19-system-permissions.png" alt="权限管理截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">19</span><span class="gallery-name">权限管理</span></div><p class="gallery-desc">46 项权限码清单、模块分类与新增 / 编辑弹窗</p><div class="gallery-foot"><span class="gallery-path">/system/permissions</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-api-keys.html">
+          <div class="gallery-thumb"><img src="screenshots/20-system-api-keys.png" alt="API 密钥截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">20</span><span class="gallery-name">API 密钥</span></div><p class="gallery-desc">密钥脱敏展示、权限范围、速率限制、轮换与吊销</p><div class="gallery-foot"><span class="gallery-path">/system/api-keys</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-audit.html">
+          <div class="gallery-thumb"><img src="screenshots/21-system-audit.png" alt="审计日志截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">21</span><span class="gallery-name">审计日志</span></div><p class="gallery-desc">18 条关键操作记录，按操作人、模块与结果筛选</p><div class="gallery-foot"><span class="gallery-path">/system/audit</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-alerts.html">
+          <div class="gallery-thumb"><img src="screenshots/22-system-alerts.png" alt="告警规则截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">22</span><span class="gallery-name">告警规则</span></div><p class="gallery-desc">6 条阈值规则：触发中、正常、已静默与通知渠道</p><div class="gallery-foot"><span class="gallery-path">/system/alerts</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="system-settings.html">
+          <div class="gallery-thumb"><img src="screenshots/23-system-settings.png" alt="系统配置截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">23</span><span class="gallery-name">系统配置</span></div><p class="gallery-desc">基础设置、模型参数、MinIO、邮件与安全策略分区</p><div class="gallery-foot"><span class="gallery-path">/system/settings</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+        <a class="gallery-card" href="403.html">
+          <div class="gallery-thumb"><img src="screenshots/24-403.png" alt="403 无权限页截图" loading="lazy"></div>
+          <div class="gallery-info"><div class="gallery-name-row"><span class="gallery-index">24</span><span class="gallery-name">403 无权限</span></div><p class="gallery-desc">operator 视角访问用户管理：所需权限说明与返回路径</p><div class="gallery-foot"><span class="gallery-path">/403</span><span class="gallery-open">查看页面<span data-icon="arrow-up-right"></span></span></div></div>
+        </a>
+      </div>
+    </section>
+
+    <footer class="gallery-footer">
+      <span>静态原型仅用于设计评审，不连接真实后端；交互数据来自 <code>assets/js/data.js</code>，可离线打开。</span>
+      <span>截图目录 <code>screenshots/</code> · 由无头浏览器 1440×900 @2x 输出</span>
+    </footer>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

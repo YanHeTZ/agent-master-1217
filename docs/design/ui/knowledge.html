@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 知识库</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="knowledge" data-default-view="admin" data-title="知识库" data-crumb="知识库" data-page-permission="knowledge:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">知识库</h1>
+        <p class="page-sub">集中管理文档、分段策略与检索配置，为 Agent 提供可追溯、可测试的 RAG 知识来源。</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn--outline" data-toast="已重新检查全部知识库的索引状态（原型演示）"><span data-icon="refresh"></span><span>刷新索引状态</span></button>
+        <button type="button" class="btn btn--primary" id="create-kb-btn" data-permission="knowledge:create"><span data-icon="plus"></span><span>新建知识库</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="database"></span>知识库</div>
+        <div class="stat-value">8 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">6 就绪 · 1 索引中 · 1 空</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="file-text"></span>文档总数</div>
+        <div class="stat-value">155 <small>篇</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>本周新增 12 篇</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="layers"></span>分段总数</div>
+        <div class="stat-value">9,346 <small>段</small></div>
+        <div class="stat-foot"><span class="delta-note">平均每篇 60 段</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="activity"></span>检索命中率</div>
+        <div class="stat-value">92.4 <small>%</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+1.8%</span><span class="spark" data-spark="86,88,87,90,91,92,924"></span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="kb-search" type="search" placeholder="搜索知识库名称、描述、Embedding 模型或检索策略" aria-label="搜索知识库">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="kb-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="ready">就绪</option>
+          <option value="indexing">索引中</option>
+          <option value="empty">空</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="kb-count">共 8 个知识库</span>
+    </div>
+
+    <div class="kb-grid" id="kb-grid"></div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

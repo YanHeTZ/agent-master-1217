@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 模型管理</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="models" data-default-view="admin" data-title="模型管理" data-crumb="模型管理" data-page-permission="model:list">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">模型管理</h1>
+        <p class="page-sub">统一管理已接入的大语言模型、上下文窗口与计费单价，为 Agent 提供稳定可选的推理能力。</p>
+      </div>
+      <div class="page-actions">
+        <div class="page-tabs" aria-label="模型管理子页面">
+          <a class="page-tab is-active" href="models.html"><span data-icon="cpu"></span>模型列表</a>
+          <a class="page-tab" href="providers.html"><span data-icon="server"></span>模型供应商</a>
+        </div>
+        <button type="button" class="btn btn--primary" id="add-model-btn" data-permission="model:create"><span data-icon="plus"></span><span>添加模型</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="cpu"></span>已接入模型</div>
+        <div class="stat-value">10 <small>个</small></div>
+        <div class="stat-foot"><span class="delta-note">覆盖 5 家供应商</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="check-circle"></span>当前可用</div>
+        <div class="stat-value">9 <small>/ 10</small></div>
+        <div class="stat-foot"><span class="delta-note">DeepSeek Coder 限流中</span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="zap"></span>近 7 日调用</div>
+        <div class="stat-value">718,580 <small>次</small></div>
+        <div class="stat-foot"><span class="delta delta--up"><span data-icon="trending-up"></span>+9.8%</span><span class="spark" data-spark="14000,15200,14800,16400,17100,17800,18540"></span></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span data-icon="star"></span>默认模型</div>
+        <div class="stat-value">GPT-4o</div>
+        <div class="stat-foot"><span class="delta-note">新建 Agent 时默认选中</span></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-input">
+        <span data-icon="search"></span>
+        <input class="input" id="model-search" type="search" placeholder="搜索模型名称、标识符、供应商或能力" aria-label="搜索模型">
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="model-provider" aria-label="按供应商筛选">
+          <option value="">全部供应商</option>
+          <option>OpenAI</option>
+          <option>Anthropic</option>
+          <option>阿里云通义千问</option>
+          <option>智谱AI</option>
+          <option>DeepSeek</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <div class="select-wrap">
+        <select class="select" id="model-status" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="available">可用</option>
+          <option value="limited">限流</option>
+        </select>
+        <span class="select-caret" data-icon="chevron-down"></span>
+      </div>
+      <span class="filter-meta" id="model-count">共 10 个模型</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-body panel-body--flush">
+        <div id="model-table"></div>
+        <div id="model-pagination"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-assets.js"></script>
+</body>
+</html>

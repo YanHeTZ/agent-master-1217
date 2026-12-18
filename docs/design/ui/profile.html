@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辰光 Agent · 个人中心</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app" data-page="profile" data-default-view="admin" data-title="个人中心" data-crumb="个人中心">
+  <div id="app-shell" class="app-shell"></div>
+  <div data-page-content>
+    <div class="page-head">
+      <div class="page-def">
+        <h1 class="page-title">个人中心</h1>
+        <p class="page-sub">查看当前账号的身份信息、角色与有效权限，以及最近的安全与操作记录。</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn--outline" href="system-settings.html"><span data-icon="settings"></span><span>系统配置</span></a>
+        <a class="btn btn--outline" href="login.html"><span data-icon="log-out"></span><span>退出登录</span></a>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="stack-12">
+        <section class="panel profile-head">
+          <span class="avatar avatar--xl avatar--a" id="profile-avatar">管</span>
+          <div>
+            <h2 id="profile-name">管理员</h2>
+            <p id="profile-contact">admin@chenguang.ai · @admin</p>
+            <div class="profile-meta-row" id="profile-meta">
+              <span class="badge badge--dark"><i class="badge-dot"></i>超级管理员</span>
+              <span class="tag">admin 角色</span>
+              <span class="tag">通配权限 *</span>
+              <span class="badge badge--success"><i class="badge-dot"></i>账号已启用</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">角色与有效权限</h2>
+              <p class="panel-sub">有效权限 = 所有关联角色权限码的并集；超管（is_superuser）不受权限码限制</p>
+            </div>
+            <a class="panel-link" href="system-roles.html">角色管理<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body">
+            <div class="meta-row">
+              <span>关联角色：</span>
+              <span class="tag" id="profile-role-tag">管理员（admin）</span>
+              <span class="spacer"></span>
+              <span id="profile-role-extra"><span class="code-chip">*</span><span class="muted small">通配权限 · 覆盖全部 46 项</span></span>
+            </div>
+            <div class="divider"></div>
+            <div class="aside-title"><span data-icon="key-round"></span><span id="profile-perm-title">权限码清单（系统共 46 项 · 当前有效 46 项）</span></div>
+            <div class="perm-summary-grid" id="profile-perm-grid"></div>
+            <div class="callout callout--info mt-12"><span data-icon="info"></span><span>权限集合在登录成功与页面刷新时通过 <span class="code-inline">GET /api/v1/users/me</span> 获取，路由切换不重新请求；管理员修改权限后刷新页面或重新登录即可生效，期间由后端 403 兜底。</span></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">最近活动</h2>
+              <p class="panel-sub">来自审计日志的最近操作记录</p>
+            </div>
+            <a class="panel-link" href="system-audit.html">全部记录<span data-icon="arrow-up-right"></span></a>
+          </div>
+          <div class="panel-body">
+            <div class="activity-list">
+              <div class="activity-item"><span class="activity-dot"></span><div class="activity-main"><strong>登录系统</strong> · 管理员账号（10.12.8.12）<em>今天 09:38</em></div></div>
+              <div class="activity-item"><span class="activity-dot"></span><div class="activity-main"><strong>分配角色权限</strong> · 知识库运营（新增 knowledge:test）<em>昨天 15:22</em></div></div>
+              <div class="activity-item"><span class="activity-dot"></span><div class="activity-main"><strong>查看系统配置</strong> · 对象存储与安全策略<em>12-16 14:10</em></div></div>
+              <div class="activity-item"><span class="activity-dot"></span><div class="activity-main"><strong>更新用户角色</strong> · 江晚：只读访客 → 审计观察员<em>12-12 10:26</em></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="side-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">账户安全</h2>
+              <p class="panel-sub">登录与会话相关设置</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <dl class="kv-list">
+              <div class="kv"><dt>登录密码</dt><dd>已设置 · 建议定期更换</dd></div>
+              <div class="kv"><dt>登录方式</dt><dd>用户名 + 密码 + 验证码</dd></div>
+              <div class="kv"><dt>会话有效期</dt><dd>30 分钟（JWT，无刷新）</dd></div>
+              <div class="kv"><dt>上次登录</dt><dd>2026-12-18 09:38 · 10.12.8.12</dd></div>
+              <div class="kv"><dt>账号创建</dt><dd>2026-11-02 10:00</dd></div>
+            </dl>
+            <div class="form-actions">
+              <button type="button" class="btn btn--outline btn--sm" data-toast="已发送密码重置指引（原型演示）"><span data-icon="lock"></span><span>修改密码</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">通知偏好</h2>
+              <p class="panel-sub">仅影响当前账号</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="pref-list">
+              <label class="switch"><input type="checkbox" checked><span>告警触发时发送邮件</span></label>
+              <label class="switch"><input type="checkbox" checked><span>告警触发时发送企业微信</span></label>
+              <label class="switch"><input type="checkbox"><span>每日 09:00 发送运营日报</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">快捷入口</h2>
+              <p class="panel-sub">常用管理页面</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="quick-link-list">
+              <a class="quick-link" href="agents.html"><span data-icon="bot"></span>Agent 管理<span data-icon="chevron-right"></span></a>
+              <a class="quick-link" href="prompts.html"><span data-icon="book-open"></span>Prompt 管理<span data-icon="chevron-right"></span></a>
+              <a class="quick-link" href="knowledge.html"><span data-icon="database"></span>知识库<span data-icon="chevron-right"></span></a>
+              <a class="quick-link" href="system-alerts.html"><span data-icon="bell"></span>告警规则<span data-icon="chevron-right"></span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages-dashboard.js"></script>
+</body>
+</html>
