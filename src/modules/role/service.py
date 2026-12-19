@@ -1,9 +1,10 @@
 from src.core.exceptions import BizException
 from src.modules.role.schema import RoleUpdate
-from src.modules.role.model import Role
+from src.modules.role.model import Role, role_permissions, user_roles
 from src.modules.role.schema import RoleCreate
 from src.modules.permission.repository import PermissionRepository
 from src.modules.role.repository import RoleRepository
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -44,6 +45,14 @@ class RoleService:
         return role
 
     async def delete_role(self, role_id: int) -> None:
+        # SQLite 默认未开启 PRAGMA foreign_keys，ON DELETE CASCADE 不生效；
+        # 在同一事务内显式清理关联表，避免已删除角色的关联行残留。
+        await self.repo.db.execute(
+            delete(role_permissions).where(role_permissions.c.role_id == role_id)
+        )
+        await self.repo.db.execute(
+            delete(user_roles).where(user_roles.c.role_id == role_id)
+        )
         await self.repo.delete_by_id(role_id)
         return None
 

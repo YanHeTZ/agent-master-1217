@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from src.infra.minio_client import ensure_bucket_exists
 from src.core.config import get_settings
 from src.middlewares.logging import LoggingMiddleware
+from src.core.auth import authenticate_request
 from src.core.exceptions import register_exception_handlers
 from src.core.logger import setup_logger
 from src.infra.database import engine
@@ -49,10 +50,11 @@ def create_app() -> FastAPI:
 
     # 创建应用
     # 注册生命周期管理器
-    app = FastAPI(title=settings.APP_NAME, 
+    app = FastAPI(title=settings.APP_NAME,
                   version="1.0.0",
                   debug=settings.APP_DEBUG,
                   lifespan=lifespan,
+                  dependencies=[Depends(authenticate_request)],
                   )
 
 
@@ -84,13 +86,13 @@ def create_app() -> FastAPI:
     app.include_router(tool_router, prefix="/api/v1")
     app.include_router(agent_router, prefix="/api/v1")
 
+    # 健康检查路由； 能访问通，就代表应用启动
+    @app.get("/health")
+    async def root():
+        # prometheus 规范约束，返回的 status 必须是 ok，代表健康
+        return {"status": "ok"}
+
     return app
 
 # 创建fastapi 应用
 app = create_app()
-
-# 健康检查路由； 能访问通，就代表应用启动
-@app.get("/health")
-async def root():
-    # prometheus 规范约束，返回的 status 必须是 ok，代表健康
-    return {"status": "ok"}

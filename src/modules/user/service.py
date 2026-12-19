@@ -1,5 +1,7 @@
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.role.model import user_roles
 from src.modules.role.repository import RoleRepository
 from src.core.exceptions import BizException
 from src.modules.user.model import User
@@ -69,4 +71,9 @@ class UserService:
         return await self.repo.search_page(offset, limit, keyword)
 
     async def delete_user(self, user_id: int) -> None:
+        # SQLite 默认未开启 PRAGMA foreign_keys，ON DELETE CASCADE 不生效；
+        # 在同一事务内显式清理 user_roles 关联行，避免残留并被新用户继承。
+        await self.repo.db.execute(
+            delete(user_roles).where(user_roles.c.user_id == user_id)
+        )
         await self.repo.delete_by_id(user_id)

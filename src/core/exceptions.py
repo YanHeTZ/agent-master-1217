@@ -22,17 +22,50 @@ class BizException(Exception):
         self.code = code
         self.message = message
 
+
+class UnauthorizedException(Exception):
+    """认证失败异常，映射为 HTTP 401"""
+    def __init__(self, message: str = "未登录或 token 已过期"):
+        self.message = message
+        super().__init__(message)
+
+
+class ForbiddenException(Exception):
+    """授权失败异常，映射为 HTTP 403"""
+    def __init__(self, message: str = "无权限访问该资源"):
+        self.message = message
+        super().__init__(message)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
-    
+
     @app.exception_handler(BizException)
-    async def biz_exception_handler(request: Request, exc: BizException):
+    async def biz_exception_handler(request: Request, exc: BizException) -> JSONResponse:
         return JSONResponse(
             status_code=200,
             content={"code": exc.code, "message": exc.message, "data": None},
         )
 
+    @app.exception_handler(UnauthorizedException)
+    async def unauthorized_exception_handler(
+        request: Request, exc: UnauthorizedException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=401,
+            content={"code": 401, "message": exc.message, "data": None},
+        )
+
+    @app.exception_handler(ForbiddenException)
+    async def forbidden_exception_handler(
+        request: Request, exc: ForbiddenException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=403,
+            content={"code": 403, "message": exc.message, "data": None},
+        )
+
     @app.exception_handler(Exception)
-    async def global_exception_handler(request: Request, exc: Exception):
+    async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception(f"Unhandled exception: {exc}")
         return JSONResponse(
             status_code=500,

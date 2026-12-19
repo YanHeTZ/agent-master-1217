@@ -1,3 +1,4 @@
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.permission.schema import PermissionUpdate
@@ -6,6 +7,7 @@ from src.core.exceptions import BizException
 from src.modules.permission.model import Permission
 from src.modules.permission.repository import PermissionRepository
 from src.modules.permission.schema import PermissionCreate
+from src.modules.role.model import role_permissions
 
 
 class PermissionService:
@@ -53,13 +55,11 @@ class PermissionService:
 
 
     async def delete_permission(self, permission_id: int) -> None:
-        # # 1. 查找权限，不存在抛异常
-        # perm = await self.get_permission(permission_id)
-        #
-        # # 2. 调用 repo.delete()
-        # await self.repo.delete(perm)
-        # 直接删除
-        #
+        # SQLite 默认未开启 PRAGMA foreign_keys，ON DELETE CASCADE 不生效；
+        # 在同一事务内显式清理 role_permissions 关联行，避免残留。
+        await self.repo.db.execute(
+            delete(role_permissions).where(role_permissions.c.permission_id == permission_id)
+        )
         await self.repo.delete_by_id(permission_id)
 
     async def search_page(self, offset: int,

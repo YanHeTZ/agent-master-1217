@@ -5,7 +5,10 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.infra.database import get_db
 from src.core.base_schema import ResponseSchema, PageResult
-from src.modules.user.schema import UserCreate, UserRead, UserAssignRoles, UserWithRolesRead
+from src.core.auth import collect_permission_codes, require_permission
+from src.modules.user.schema import (
+    CurrentUserRead, RoleBrief, UserAssignRoles, UserCreate, UserRead, UserWithRolesRead,
+)
 from src.modules.user.service import UserService
 from src.core.deps import get_current_user
 
@@ -17,17 +20,19 @@ def get_user_service(db: AsyncSession = Depends(get_db)) -> UserService:
 
 
 # POST /users
-@router.post("", response_model=ResponseSchema[UserRead], summary="创建用户")
+@router.post("", response_model=ResponseSchema[UserRead], summary="创建用户",
+             dependencies=[Depends(require_permission("user:create"))])
 async def create_user(
     data: UserCreate,
     svc: UserService = Depends(get_user_service),
 ):
-    # 由于返回的是 ORM 模型对象 
+    # 由于返回的是 ORM 模型对象
     user = await svc.create_user(data)
-    
+
     return ResponseSchema(data=UserRead.model_validate(user))
 
-@router.get("/search", response_model=ResponseSchema[PageResult[UserRead]], summary="分页搜索用户")
+@router.get("/search", response_model=ResponseSchema[PageResult[UserRead]], summary="分页搜索用户",
+            dependencies=[Depends(require_permission("user:list"))])
 async def list_search_results(svc: UserService = Depends(get_user_service),
                               params: PageParams = Depends()):
     """分页搜索权限"""
@@ -43,14 +48,22 @@ async def list_search_results(svc: UserService = Depends(get_user_service),
     )
     return ResponseSchema(data=page_result)
 
-@router.get("/me", response_model=ResponseSchema[UserRead], summary="获取当前登录用户信息")
-async def get_current_user(
+@router.get("/me", response_model=ResponseSchema[CurrentUserRead], summary="获取当前登录用户信息")
+async def read_current_user(
     current_user: User = Depends(get_current_user)
 ):
-    
-    return ResponseSchema(data=UserRead.model_validate(current_user))
+    return ResponseSchema(data=CurrentUserRead(
+        id=current_user.id,
+        username=current_user.username,
+        email=current_user.email,
+        is_active=current_user.is_active,
+        is_superuser=current_user.is_superuser,
+        roles=[RoleBrief.model_validate(role) for role in current_user.roles],
+        permissions=sorted(collect_permission_codes(current_user)),
+    ))
 
-@router.get("/{user_id}", response_model=ResponseSchema[UserWithRolesRead])
+@router.get("/{user_id}", response_model=ResponseSchema[UserWithRolesRead],
+            dependencies=[Depends(require_permission("user:list"))])
 async def get_user(
     user_id: int,
     svc: UserService = Depends(get_user_service),
@@ -59,7 +72,8 @@ async def get_user(
     return ResponseSchema(data=UserWithRolesRead.model_validate(user))
 
 
-@router.get("", response_model=ResponseSchema[list[UserRead]])
+@router.get("", response_model=ResponseSchema[list[UserRead]],
+            dependencies=[Depends(require_permission("user:list"))])
 async def list_users(
     offset: int = 0,
     limit: int = 100,
@@ -69,7 +83,8 @@ async def list_users(
     return ResponseSchema(data=[UserRead.model_validate(u) for u in users])
 
 # PUT	/api/v1/users/{user_id}/roles	给用户分配角色
-@router.put("/{user_id}/roles", response_model=ResponseSchema[UserWithRolesRead])
+@router.put("/{user_id}/roles", response_model=ResponseSchema[UserWithRolesRead],
+            dependencies=[Depends(require_permission("user:assign"))])
 async def user_assign_roles(
     user_id: int,
     roles: UserAssignRoles,
@@ -80,7 +95,8 @@ async def user_assign_roles(
 
 
 # GET	/api/v1/users/{user_id}/roles	查看用户的角色列表
-@router.get("/{user_id}/roles",response_model=ResponseSchema[list[RoleRead]])
+@router.get("/{user_id}/roles",response_model=ResponseSchema[list[RoleRead]],
+            dependencies=[Depends(require_permission("user:list"))])
 async def get_user_roles_list(
     user_id: int,
     svc: UserService = Depends(get_user_service),
@@ -91,7 +107,8 @@ async def get_user_roles_list(
     return ResponseSchema(data=[])
 
 
-@router.delete("/{user_id}", response_model=ResponseSchema[bool])
+@router.delete("/{user_id}", response_model=ResponseSchema[bool],
+               dependencies=[Depends(require_permission("user:delete"))])
 async def delete_user(
     user_id: int,
     svc: UserService = Depends(get_user_service),
