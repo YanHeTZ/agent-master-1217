@@ -1,5 +1,6 @@
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from src.modules.role.model import user_roles
 from src.modules.role.repository import RoleRepository
@@ -36,9 +37,18 @@ class UserService:
     async def list_users(self, offset: int = 0, limit: int = 100):
         return await self.repo.get_all(offset=offset, limit=limit)
 
+    async def _load_user_with_roles(self, user_id: int) -> User | None:
+        """显式预加载 roles，避免异步会话中触发懒加载（MissingGreenlet）。"""
+        stmt = (
+            select(User)
+            .options(selectinload(User.roles))
+            .where(User.id == user_id)
+        )
+        return (await self.repo.db.execute(stmt)).scalar_one_or_none()
+
     async def assign_roles(self, user_id: int, role_ids: list[int]) -> User:
-        # 1. 查找用户，不存在抛异常
-        user = await self.repo.get_by_id(user_id)
+        # 1. 查找用户（显式预加载 roles），不存在抛异常
+        user = await self._load_user_with_roles(user_id)
         if not user:
             raise BizException(code=30001, message="用户不存在")
 
@@ -51,18 +61,15 @@ class UserService:
 
         # 4. user.roles = role_list（整体替换）
         user.roles = role_list
-        # 5. flush + refresh
+        # 5. flush + refresh；随后重新预加载 roles，保证返回值关系完整可用
         await self.repo.update(user)
-        # 6. 返回 user
-        return user
+        return await self._load_user_with_roles(user_id) or user
 
     async def get_user_with_roles(self, user_id: int) -> User:
-        # 和 get_user 一样，但返回的 User 对象会自动带上 roles
-        user = await self.repo.get_by_id(user_id)
-
-        # 因为 User.roles 设置了 lazy="selectin"，所以不需要额外操作
-        # user.roles  # 如果懒加载模式， . 一下，触发数据库查询即可
-        # 直接复用 get_user 即可
+        """查询用户并显式预加载 roles，避免异步懒加载。"""
+        user = await self._load_user_with_roles(user_id)
+        if not user:
+            raise BizException(code=30001, message="用户不存在")
         return user
 
     async def search_page(self, offset: int,

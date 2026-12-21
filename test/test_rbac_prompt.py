@@ -345,7 +345,16 @@ async def test_pr10_rollback_and_cross_prompt_rejection(client, ctx, admin):
 
 
 @pytest.mark.asyncio
-async def test_pr11_delete_prompt_removes_prompt(client, ctx, admin):
+async def test_pr11_delete_prompt_removes_prompt(client, ctx, admin, session_factory):
+    # 默认 SQLite 未开启外键：先确认版本行存在，删除后必须由服务层显式清空
+    async with session_factory() as session:
+        versions_before = (
+            await session.execute(
+                select(func.count()).select_from(PromptVersion).where(PromptVersion.prompt_id == ctx["prompt_id"])
+            )
+        ).scalar_one()
+    assert versions_before >= 1, "前置条件：种子 Prompt 应至少有一个版本记录"
+
     resp = await client.delete(f"/api/v1/prompts/{ctx['prompt_id']}", headers=admin["headers"])
     assert resp.status_code == 200 and resp.json()["code"] == 200
 
@@ -353,6 +362,14 @@ async def test_pr11_delete_prompt_removes_prompt(client, ctx, admin):
     assert detail.status_code == 200
     assert detail.json()["code"] == 42001
     assert detail.json()["message"] == "Prompt 不存在"
+
+    async with session_factory() as session:
+        versions_after = (
+            await session.execute(
+                select(func.count()).select_from(PromptVersion).where(PromptVersion.prompt_id == ctx["prompt_id"])
+            )
+        ).scalar_one()
+    assert versions_after == 0, "外键关闭时服务层必须显式删除 prompt_versions，不能依赖 FK 级联"
 
 
 @pytest.mark.asyncio

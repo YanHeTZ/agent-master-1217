@@ -1,4 +1,9 @@
-from src.core.exceptions import BizException
+from src.core.exceptions import (
+    BizException,
+    ERR_ROLE_EXISTS,
+    ERR_ROLE_NOT_FOUND,
+    ERR_ROLE_PERMISSION_INVALID,
+)
 from src.modules.role.schema import RoleUpdate
 from src.modules.role.model import Role, role_permissions, user_roles
 from src.modules.role.schema import RoleCreate
@@ -17,7 +22,10 @@ class RoleService:
         # 检查 code 是否已存在
         role = await self.repo.get_by_code(data.code)
         if role:
-            raise BizException(f"角色 {data.code}-{data.name} 已经存在")
+            raise BizException(
+                code=ERR_ROLE_EXISTS,
+                message=f"角色 {data.code}-{data.name} 已经存在",
+            )
 
         role = Role(**data.model_dump())
         role = await self.repo.create(role)
@@ -27,7 +35,7 @@ class RoleService:
         # 查不到抛异常
         role = await self.repo.get_by_id(role_id)
         if not role:
-            raise BizException(f"角色 {role_id} 不存在")
+            raise BizException(code=ERR_ROLE_NOT_FOUND, message=f"角色 {role_id} 不存在")
         return role
 
     async def list_roles(self) -> list[Role]:
@@ -38,7 +46,7 @@ class RoleService:
         # 查不到抛异常
         role = await self.get_role(role_id)
         if not role:
-            raise BizException(f"角色 {role_id} 不存在")
+            raise BizException(code=ERR_ROLE_NOT_FOUND, message=f"角色 {role_id} 不存在")
         role.name = data.name or role.name
         role.description = data.description or role.description
         role = await self.repo.update(role)
@@ -61,13 +69,16 @@ class RoleService:
         # 1. 查找角色，不存在抛异常
         role = await self.get_role(role_id)
         if not role:
-            raise BizException(f"角色 {role_id} 不存在")
+            raise BizException(code=ERR_ROLE_NOT_FOUND, message=f"角色 {role_id} 不存在")
         # 2. 根据 permission_ids 批量查询 Permission 对象
         permission_list = await self.permission_repo.get_by_ids(permission_ids)
 
         # 3. 校验：如果查到的数量 != 传入的数量，说明有无效 ID，抛异常
         if len(permission_list) != len(permission_ids):
-            raise BizException(f"权限 ID 列表中包含无效 ID")
+            raise BizException(
+                code=ERR_ROLE_PERMISSION_INVALID,
+                message="权限 ID 列表中包含无效 ID",
+            )
 
         # 4. 直接替换角色的权限列表：role.permissions = permission_list
         role.permissions = permission_list

@@ -1,4 +1,5 @@
 import uuid
+from collections import Counter
 from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import BackgroundTasks
@@ -17,6 +18,39 @@ from src.modules.knowledge.schema import (
     RetrievalTestRequest, RetrievalTestResult,
 )
 
+
+
+def _char_bigram_counts(text: str) -> Counter[str]:
+    """返回文本去除空白并按字符切分后的 bigram 计数。"""
+    cleaned = "".join(text.lower().split())
+    if len(cleaned) < 2:
+        return Counter(cleaned)
+    return Counter(cleaned[i:i + 2] for i in range(len(cleaned) - 1))
+
+
+def _dice_similarity(query: str, content: str) -> float:
+    """基于字符 bigram 的 Dice 系数，返回 0~1 的相似度。"""
+    query_bigrams = _char_bigram_counts(query)
+    content_bigrams = _char_bigram_counts(content)
+    if not query_bigrams or not content_bigrams:
+        return 0.0
+    overlap = sum((query_bigrams & content_bigrams).values())
+    total = sum(query_bigrams.values()) + sum(content_bigrams.values())
+    if total <= 0:
+        return 0.0
+    return min(1.0, 2.0 * overlap / total)
+
+
+def _score_segment(query: str, content: str) -> float:
+    """计算分段与查询的相似度；查询为内容子串时给予高分。"""
+    query_norm = query.strip().lower()
+    content_norm = content.lower()
+    if not query_norm or not content_norm:
+        return 0.0
+    score = _dice_similarity(query_norm, content_norm)
+    if query_norm in content_norm:
+        score = max(score, 0.95)
+    return min(1.0, score)
 
 
 class KnowledgeService:
@@ -275,10 +309,39 @@ class KnowledgeService:
     async def retrieval_test(
         self, kb_id: int, data: RetrievalTestRequest
     ) -> list[RetrievalTestResult]:
-        """
-        简单文本相似度检索测试（不依赖向量数据库）
-        生产环境应替换为 pgvector 向量检索
-        """
-        # TODO 待实现
+        """基于字符 bigram 相似度的文本检索测试（不依赖向量数据库）。
 
-        return None
+        生产环境可替换为 pgvector 等向量检索实现；本实现保证：
+        - 先校验知识库存在，不存在抛 ``BizException(43001)``；
+        - 知识库存在时，空查询返回空列表；
+        - 分数归一化到 0~1，按阈值过滤后按分数降序取 ``top_k``。
+        """
+        kb = await self.kb_repo.get_by_id(kb_id)
+        if not kb:
+            raise BizException(code=43001, message="知识库不存在")
+
+        query = (data.query or "").strip()
+        if not query:
+            return []
+
+        segments = await self.seg_repo.get_all_by_kb_with_document(kb_id)
+        results: list[RetrievalTestResult] = []
+        for segment in segments:
+            content = segment.content or ""
+            score = _score_segment(query, content)
+            if score < data.similarity_threshold:
+                continue
+            document = segment.document
+            results.append(
+                RetrievalTestResult(
+                    segment_id=segment.id,
+                    document_id=segment.document_id,
+                    document_name=document.file_name if document else "",
+                    content=content,
+                    score=round(score, 4),
+                    position=segment.position,
+                )
+            )
+
+        results.sort(key=lambda item: item.score, reverse=True)
+        return results[: data.top_k]

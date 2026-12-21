@@ -1,6 +1,7 @@
 import asyncio
+import copy
 from datetime import datetime
-from sqlalchemy import delete, func, select, insert as sa_insert
+from sqlalchemy import delete, func, select, insert as sa_insert, update
 
 from src.core.base_model import Base
 from src.infra.database import AsyncSessionLocal, engine
@@ -552,6 +553,107 @@ async def _ensure_email_available(db, email: str, username: str) -> None:
         )
 
 
+def _affected(result) -> int:
+    """读取 DELETE/UPDATE 语句影响行数，兼容驱动返回 -1/None 的情况。"""
+    rowcount = getattr(result, "rowcount", 0)
+    return rowcount if isinstance(rowcount, int) and rowcount > 0 else 0
+
+
+async def cleanup_orphans(db) -> dict[str, int]:
+    """幂等清理历史遗留的孤儿关联行与子记录，只删除/置空孤儿数据。
+
+    覆盖：
+    - ``role_permissions`` / ``user_roles`` 指向不存在角色、权限或用户的关联行；
+    - ``prompt_versions.prompt_id``、``agent_versions.agent_id`` 指向不存在父记录；
+    - ``documents.knowledge_base_id``、``segments.document_id/knowledge_base_id`` 孤儿；
+    - ``models.provider_id`` 指向不存在供应商（外键为 CASCADE，删除孤儿模型）；
+    - ``agents.model_id`` 指向不存在模型（外键为 SET NULL，置为 NULL）。
+    """
+    counts: dict[str, int] = {}
+
+    # role_permissions：角色或权限不存在
+    counts["role_permissions"] = _affected(
+        await db.execute(
+            delete(role_permissions).where(
+                ~role_permissions.c.role_id.in_(select(Role.id))
+                | ~role_permissions.c.permission_id.in_(select(Permission.id))
+            )
+        )
+    )
+
+    # user_roles：用户或角色不存在
+    counts["user_roles"] = _affected(
+        await db.execute(
+            delete(user_roles).where(
+                ~user_roles.c.user_id.in_(select(User.id))
+                | ~user_roles.c.role_id.in_(select(Role.id))
+            )
+        )
+    )
+
+    # prompt_versions：所属 Prompt 不存在
+    counts["prompt_versions"] = _affected(
+        await db.execute(
+            delete(PromptVersion).where(
+                ~PromptVersion.prompt_id.in_(select(Prompt.id))
+            )
+        )
+    )
+
+    # agent_versions：所属 Agent 不存在
+    counts["agent_versions"] = _affected(
+        await db.execute(
+            delete(AgentVersion).where(
+                ~AgentVersion.agent_id.in_(select(Agent.id))
+            )
+        )
+    )
+
+    # documents：所属知识库不存在（FK 开启时其分段由 CASCADE 清理）
+    counts["documents"] = _affected(
+        await db.execute(
+            delete(Document).where(
+                ~Document.knowledge_base_id.in_(select(KnowledgeBase.id))
+            )
+        )
+    )
+
+    # segments：所属文档或知识库不存在
+    counts["segments"] = _affected(
+        await db.execute(
+            delete(Segment).where(
+                ~Segment.document_id.in_(select(Document.id))
+                | ~Segment.knowledge_base_id.in_(select(KnowledgeBase.id))
+            )
+        )
+    )
+
+    # models：所属供应商不存在（FK 为 CASCADE）
+    counts["models"] = _affected(
+        await db.execute(
+            delete(LLMModel).where(
+                ~LLMModel.provider_id.in_(select(ModelProvider.id))
+            )
+        )
+    )
+
+    # agents.model_id：引用的模型不存在（FK 为 SET NULL；覆盖外键未开启场景）
+    counts["agents_model_null"] = _affected(
+        await db.execute(
+            update(Agent)
+            .where(
+                Agent.model_id.is_not(None),
+                ~Agent.model_id.in_(select(LLMModel.id)),
+            )
+            .values(model_id=None)
+        )
+    )
+
+    summary = ", ".join(f"{name}={value}" for name, value in counts.items())
+    print(f"[cleanup] 孤儿数据清理: {summary}")
+    return counts
+
+
 async def sync_rbac(db) -> None:
     """幂等同步 RBAC 种子数据（权限 → 内置角色 → 绑定覆盖 → admin/operator 账号）。"""
     # 1. 权限 upsert（旧权限行保留）
@@ -745,8 +847,10 @@ async def seed_knowledge(db) -> None:
         return
     now = datetime.now()
     for kd in KNOWLEDGE_DEFS:
-        docs = kd.pop("documents")
-        kb = KnowledgeBase(**kd, created_by="admin")
+        # 使用深拷贝，避免 pop 修改模块级定义（保证同一进程内重复执行结果一致）
+        kd_data = copy.deepcopy(kd)
+        docs = kd_data.pop("documents")
+        kb = KnowledgeBase(**kd_data, created_by="admin")
         db.add(kb)
         await db.flush()
         for dd in docs:
@@ -785,15 +889,17 @@ async def seed_agents(db) -> None:
     model_ids = [m.id for m in models]
     now = datetime.now()
     for ad in AGENT_DEFS:
-        midx = ad.pop("model_idx")
+        # 使用深拷贝，避免 pop 修改模块级定义（保证同一进程内重复执行结果一致）
+        ad_data = copy.deepcopy(ad)
+        midx = ad_data.pop("model_idx")
         model_id = model_ids[midx] if midx < len(model_ids) else None
         agent = Agent(
-            **ad, model_id=model_id, created_by="admin",
+            **ad_data, model_id=model_id, created_by="admin",
         )
         db.add(agent)
         await db.flush()
         db.add(AgentVersion(
-            agent_id=agent.id, version=ad["version"], config=ad["config"],
+            agent_id=agent.id, version=ad_data["version"], config=ad_data["config"],
             changelog="初始发布版本", is_current=True, published_by="admin",
             published_at=now,
         ))
@@ -805,6 +911,7 @@ async def main() -> None:
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as db:
+        await cleanup_orphans(db)
         await sync_rbac(db)
         await seed_providers_and_models(db)
         await seed_prompts(db)

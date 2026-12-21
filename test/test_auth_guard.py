@@ -149,7 +149,38 @@ async def test_ag07_options_preflight_not_blocked(client):
 @pytest.mark.asyncio
 async def test_ag08_unknown_path_returns_404_not_401(client):
     resp = await client.get("/api/v1/not-exist")
-    assert resp.status_code == 404
+    body = assert_unified_error(resp, 404, 404, "资源不存在")
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_ag08_http_405_and_422_use_unified_format(client, admin):
+    """遗留回归：405/422 不再返回 FastAPI 默认 {"detail": ...}，404/405 文案已中文化。"""
+    # 405：已注册路径使用未注册的方法（/agents 仅 GET/POST）
+    resp = await client.patch("/api/v1/agents")
+    assert resp.status_code == 405, resp.text
+    body = resp.json()
+    assert set(body.keys()) == {"code", "message", "data"}, body
+    assert body["code"] == 405
+    assert body["message"] == "方法不允许", body
+    assert body["data"] is None
+
+    # 422：公开登录接口请求体缺字段（守卫不介入）
+    resp2 = await client.post("/api/v1/auth/login", json={})
+    assert resp2.status_code == 422, resp2.text
+    body2 = resp2.json()
+    assert set(body2.keys()) == {"code", "message", "data"}, body2
+    assert body2["code"] == 422
+    assert body2["message"] == "请求参数校验失败"
+    assert isinstance(body2["data"], list) and body2["data"]
+
+    # 422：已认证业务接口请求体缺字段
+    resp3 = await client.post("/api/v1/roles", headers=admin["headers"], json={})
+    assert resp3.status_code == 422, resp3.text
+    body3 = resp3.json()
+    assert set(body3.keys()) == {"code", "message", "data"}, body3
+    assert body3["code"] == 422
+    assert body3["message"] == "请求参数校验失败"
 
 
 # ---------------------------------------------------------------------------

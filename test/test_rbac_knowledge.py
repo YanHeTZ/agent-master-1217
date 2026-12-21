@@ -134,9 +134,19 @@ def _check_segment_update(body, ctx, actor):
 
 
 def _check_retrieval_test(body, ctx, actor):
-    # 现有实现 retrieval_test 返回 None（TODO）；本用例仅验证权限通过且响应结构正常
-    assert body["code"] == 200
-    assert "data" in body
+    data = body["data"]
+    assert isinstance(data, list) and data, "查询“测试”应命中两个种子分段"
+    assert len(data) <= 5
+    for item in data:
+        assert set(item.keys()) == {
+            "segment_id", "document_id", "document_name", "content", "score", "position",
+        }, item
+        assert item["score"] >= 0.7
+        assert item["document_name"] == "快速入门.md"
+        assert "测试" in item["content"]
+    scores = [item["score"] for item in data]
+    assert scores == sorted(scores, reverse=True)
+    assert {item["segment_id"] for item in data} == {ctx["seg_id"], ctx["seg2_id"]}
 
 
 CASES: list[EndpointCase] = [
@@ -554,3 +564,65 @@ async def test_kn14_revoked_update_permission_takes_effect_immediately(client, c
         headers=h, json={"content": "再次编辑"},
     )
     assert_unified_error(second, 403, 403, "无权限访问该资源")
+
+
+# ---------------------------------------------------------------------------
+# 遗留回归：retrieval-test 真实检索行为（此前实现为 TODO 返回 None）
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_kn_retrieval_test_ranks_filters_and_truncates(client, ctx, admin):
+    url = f"/api/v1/knowledge-bases/{ctx['kb_id']}/retrieval-test"
+    h = admin["headers"]
+
+    # 1) 子串命中：两个种子分段分数一致且按分数降序，结果字段完整
+    full = await client.post(url, headers=h, json={"query": "测试", "top_k": 5, "similarity_threshold": 0.7})
+    items = assert_success(full)["data"]
+    assert len(items) == 2
+    assert all(item["score"] >= 0.7 for item in items)
+    assert [item["score"] for item in items] == sorted((i["score"] for i in items), reverse=True)
+
+    # 2) top_k 截断
+    top1 = await client.post(url, headers=h, json={"query": "测试", "top_k": 1})
+    assert len(assert_success(top1)["data"]) == 1
+
+    # 3) 阈值过滤：子串命中得分为 0.95，阈值 0.99 时不应返回
+    strict = await client.post(url, headers=h, json={"query": "测试", "similarity_threshold": 0.99})
+    assert assert_success(strict)["data"] == []
+
+    # 4) 无关查询与空查询返回空列表
+    unrelated = await client.post(url, headers=h, json={"query": "zzz_no_match_zzz"})
+    assert assert_success(unrelated)["data"] == []
+    empty = await client.post(url, headers=h, json={"query": "   "})
+    assert assert_success(empty)["data"] == []
+
+    # 5) 知识库不存在 → 业务码 43001
+    missing = await client.post(
+        "/api/v1/knowledge-bases/999999/retrieval-test", headers=h, json={"query": "测试"},
+    )
+    assert missing.status_code == 200
+    body = missing.json()
+    assert body["code"] == 43001
+    assert body["message"] == "知识库不存在"
+
+
+@pytest.mark.asyncio
+async def test_kn15_retrieval_checks_kb_existence_before_empty_query(client, ctx, admin):
+    """顺序边界：知识库存在性校验先于空查询短路。"""
+    h = admin["headers"]
+    existing_url = f"/api/v1/knowledge-bases/{ctx['kb_id']}/retrieval-test"
+    missing_url = "/api/v1/knowledge-bases/999999/retrieval-test"
+
+    # 知识库存在 + 空查询 → 成功返回空列表
+    for empty_query in ("", "   "):
+        ok = await client.post(existing_url, headers=h, json={"query": empty_query})
+        body = assert_success(ok)
+        assert body["data"] == [], f"query={empty_query!r} 应返回空列表"
+
+    # 知识库不存在 + 空查询 → 必须先报 43001，而不是返回 []
+    for empty_query in ("", "   "):
+        missing = await client.post(missing_url, headers=h, json={"query": empty_query})
+        assert missing.status_code == 200, missing.text
+        body = missing.json()
+        assert body["code"] == 43001, f"query={empty_query!r} 应先校验知识库存在，实际 {body}"
+        assert body["message"] == "知识库不存在"

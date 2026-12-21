@@ -224,8 +224,8 @@ async def test_rl06_duplicate_role_code_returns_biz_error_without_insert(client,
     second = await client.post("/api/v1/roles", headers=admin["headers"], json={"code": code, "name": "重复"})
     assert second.status_code == 200, second.text
     body = second.json()
-    assert body["code"] != 200
-    assert "已经存在" in f"{body['code']}{body['message']}"
+    assert body["code"] == 31002, f"重复角色码应返回整数业务码 31002，实际 {body}"
+    assert "已经存在" in body["message"]
 
     async with session_factory() as session:
         count = (
@@ -259,11 +259,27 @@ async def test_rl08_assign_permissions_with_nonexistent_id_keeps_bindings(client
     )
     assert resp.status_code == 200
     body = resp.json()
-    assert body["code"] != 200
-    assert "无效" in f"{body['code']}{body['message']}" or "不存在" in f"{body['code']}{body['message']}"
+    assert body["code"] == 31003, f"无效权限 ID 应返回整数业务码 31003，实际 {body}"
+    assert "无效" in body["message"] or "不存在" in body["message"]
 
     detail = await client.get(f"/api/v1/roles/{ctx['role_id']}", headers=admin["headers"])
     assert {p["code"] for p in assert_success(detail)["data"]["permissions"]} == {"role:list"}
+
+
+@pytest.mark.asyncio
+async def test_rl08_nonexistent_role_returns_integer_31001(client, admin):
+    """遗留回归：RoleService 缺省不存在角色使用整数业务码 31001。"""
+    detail = await client.get("/api/v1/roles/999999", headers=admin["headers"])
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["code"] == 31001, body
+    assert "不存在" in body["message"]
+
+    updated = await client.put("/api/v1/roles/999999", headers=admin["headers"], json={"name": "x"})
+    assert updated.status_code == 200
+    body2 = updated.json()
+    assert body2["code"] == 31001, body2
+    assert "不存在" in body2["message"]
 
 
 @pytest.mark.asyncio

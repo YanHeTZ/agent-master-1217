@@ -32,10 +32,11 @@ class Prompt(BaseModel):
         String(100), nullable=True, comment="创建者"
     )
 
-    # 关联版本列表
+    # 关联版本列表；删除 Prompt 时级联删除其版本，避免 prompt_versions.prompt_id 被置 NULL
     versions: Mapped[list["PromptVersion"]] = relationship(
         "PromptVersion", back_populates="prompt",
         order_by="PromptVersion.id.desc()",
+        cascade="all, delete-orphan",
         lazy="selectin",
     )
 

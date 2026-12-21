@@ -1,11 +1,10 @@
-"""种子数据与旧库升级测试（testing-plan SD-01~SD-10 及 T-01）。
+"""种子数据与旧库升级测试（testing-plan SD-01~SD-12、生产 PRAGMA 与 T-01）。
 
 全部测试使用独立临时 SQLite 文件，不读写项目根 `chenguang.db`。
 """
 from __future__ import annotations
 
 import contextlib
-import copy
 import hashlib
 import io
 import sqlite3
@@ -15,7 +14,7 @@ from pathlib import Path
 import fakeredis.aioredis
 import pytest
 import pytest_asyncio
-from sqlalchemy import func, select, text
+from sqlalchemy import func, insert as sa_insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import selectinload
 
@@ -29,7 +28,7 @@ from src.modules.model.model import LLMModel
 from src.modules.permission.model import Permission
 from src.modules.prompt.model import Prompt, PromptVersion
 from src.modules.provider.model import ModelProvider
-from src.modules.role.model import Role, role_permissions
+from src.modules.role.model import Role, role_permissions, user_roles
 from src.modules.tool.model import Tool
 from src.modules.user.model import User
 from src.utils.password_utils import hash_password, verify_password
@@ -37,15 +36,15 @@ from test.helpers import (
     auth_headers,
     get_user_by_username,
     make_client,
+    seed_business_data,
     unique_name,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL_DB = ROOT / "chenguang.db"
 
-# seed_knowledge / seed_agents 会 pop 模块级定义中的嵌套键；测试内部保留原始副本
-_ORIG_KNOWLEDGE_DEFS = copy.deepcopy(init_data.KNOWLEDGE_DEFS)
-_ORIG_AGENT_DEFS = copy.deepcopy(init_data.AGENT_DEFS)
+# seed_knowledge / seed_agents 现在先对模块级定义做深拷贝再 pop，因此同一进程内
+# 重复执行不会原地修改 KNOWLEDGE_DEFS / AGENT_DEFS。测试不再克隆定义来掩盖问题。
 
 OLD_PERMISSION_CODES = [
     "user:list", "user:create", "user:update", "user:delete",
@@ -120,7 +119,7 @@ def file_sha256(path: Path) -> str:
 # ---------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_sd01_fresh_db_seed(fresh_db, monkeypatch):
+async def test_sd01_fresh_db_seed(fresh_db):
     expected_tables = {
         "users", "roles", "permissions", "user_roles", "role_permissions",
         "model_providers", "models", "prompts", "prompt_versions",
@@ -132,9 +131,7 @@ async def test_sd01_fresh_db_seed(fresh_db, monkeypatch):
 
     async with fresh_db() as session:
         await sync_quiet(session)
-        # 业务演示种子（使用原始定义的深拷贝，避免模块级定义被 pop 影响后续测试）
-        monkeypatch.setattr(init_data, "KNOWLEDGE_DEFS", copy.deepcopy(_ORIG_KNOWLEDGE_DEFS))
-        monkeypatch.setattr(init_data, "AGENT_DEFS", copy.deepcopy(_ORIG_AGENT_DEFS))
+        # 直接调用种子函数：生产实现内部深拷贝后再 pop，模块级定义不应被原地修改
         with contextlib.redirect_stdout(io.StringIO()):
             await init_data.seed_providers_and_models(session)
             await init_data.seed_prompts(session)
@@ -142,6 +139,13 @@ async def test_sd01_fresh_db_seed(fresh_db, monkeypatch):
             await init_data.seed_tools(session)
             await init_data.seed_agents(session)
         await session.commit()
+
+    # 首次播种后即校验模块级定义完整（若进行原地 pop，此处会立即失败）
+    assert all("documents" in kd for kd in init_data.KNOWLEDGE_DEFS), "KNOWLEDGE_DEFS 被原地 pop"
+    assert all(
+        all("segments" in d for d in kd["documents"]) for kd in init_data.KNOWLEDGE_DEFS
+    ), "KNOWLEDGE_DEFS 的嵌套 documents 被原地 pop"
+    assert all("model_idx" in ad for ad in init_data.AGENT_DEFS), "AGENT_DEFS 被原地 pop"
 
     async with fresh_db() as session:
         perms = (await session.execute(select(Permission))).scalars().all()
@@ -209,6 +213,89 @@ async def test_sd02_sync_rbac_is_idempotent(fresh_db):
         assert await role_rows(session, "operator") == snapshot["operator_rows"] == 19
         operator = await get_user_by_username(session, "operator")
         assert operator.hashed_password == operator_hash_before, "重复同步不得重置 operator 密码"
+
+
+async def _seed_business_into(factory) -> None:
+    """在一个全新库中执行一次业务演示种子（供应商/模型/知识库/工具/Agent）。"""
+    async with factory() as session:
+        with contextlib.redirect_stdout(io.StringIO()):
+            await init_data.seed_providers_and_models(session)
+            await init_data.seed_knowledge(session)
+            await init_data.seed_tools(session)
+            await init_data.seed_agents(session)
+        await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_sd12_repeated_business_seed_same_process_keeps_defs_and_data(tmp_path):
+    """同一进程内对两个全新库连续播种：不抛 KeyError，数据正确，模块级定义不被原地修改。
+
+    该用例同时覆盖 seed_knowledge（pop 顶层 documents 与嵌套 segments）与
+    seed_agents（pop model_idx）的深拷贝修复。修复前第一轮会原地 pop 模块级定义，
+    第二轮将抛 ``KeyError``（敏感性说明见测试报告）。
+    """
+    kd_keys_before = [tuple(kd.keys()) for kd in init_data.KNOWLEDGE_DEFS]
+    kd_doc_keys_before = [[tuple(d.keys()) for d in kd["documents"]] for kd in init_data.KNOWLEDGE_DEFS]
+    ad_keys_before = [tuple(ad.keys()) for ad in init_data.AGENT_DEFS]
+    kd_len_before = len(init_data.KNOWLEDGE_DEFS)
+    ad_len_before = len(init_data.AGENT_DEFS)
+
+    snapshots: list[dict] = []
+    for index in (1, 2):
+        path = tmp_path / f"seed_run_{index}.db"
+        engine = create_async_engine(f"sqlite+aiosqlite:///{path.as_posix()}", echo=False)
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+            # 连续两次播种都不得抛 KeyError
+            await _seed_business_into(factory)
+
+            async with factory() as session:
+                counts = {
+                    "providers": await count_rows(session, ModelProvider),
+                    "models": await count_rows(session, LLMModel),
+                    "knowledge_bases": await count_rows(session, KnowledgeBase),
+                    "documents": await count_rows(session, Document),
+                    "segments": await count_rows(session, Segment),
+                    "tools": await count_rows(session, Tool),
+                    "agents": await count_rows(session, Agent),
+                    "agent_versions": await count_rows(session, AgentVersion),
+                }
+                kb_names = set((await session.execute(select(KnowledgeBase.name))).scalars().all())
+                agent_rows = [
+                    tuple(row) for row in (
+                        await session.execute(select(Agent.name, Agent.model_id, Agent.version))
+                    ).all()
+                ]
+            snapshots.append({
+                **counts,
+                "kb_names": kb_names,
+                "agent_rows": sorted(agent_rows),
+            })
+        finally:
+            await engine.dispose()
+
+    expected_counts = {
+        "providers": 5, "models": 10, "knowledge_bases": 3, "documents": 4,
+        "segments": 8, "tools": 4, "agents": 4, "agent_versions": 4,
+    }
+    for snapshot in snapshots:
+        assert {key: snapshot[key] for key in expected_counts} == expected_counts
+        assert snapshot["kb_names"] == {"产品帮助中心", "公司规章制度", "技术知识库"}
+        # Agent 关键字段：名称集合、绑定到有效模型、版本与定义一致
+        assert [row[0] for row in snapshot["agent_rows"]] == sorted(ad["name"] for ad in init_data.AGENT_DEFS)
+        assert all(row[1] is not None for row in snapshot["agent_rows"])
+        assert {row[2] for row in snapshot["agent_rows"]} == {ad["version"] for ad in init_data.AGENT_DEFS}
+
+    assert snapshots[0] == snapshots[1], "两次全新库播种结果应完全一致"
+
+    # 模块级定义未被原地 pop（含嵌套键）
+    assert [tuple(kd.keys()) for kd in init_data.KNOWLEDGE_DEFS] == kd_keys_before
+    assert [[tuple(d.keys()) for d in kd["documents"]] for kd in init_data.KNOWLEDGE_DEFS] == kd_doc_keys_before
+    assert [tuple(ad.keys()) for ad in init_data.AGENT_DEFS] == ad_keys_before
+    assert len(init_data.KNOWLEDGE_DEFS) == kd_len_before
+    assert len(init_data.AGENT_DEFS) == ad_len_before
 
 
 # ---------------------------------------------------------------------------
@@ -600,6 +687,139 @@ def test_bootstrap_cli_entry_exits_non_zero_when_init_data_fails(tmp_path, monke
 
 
 # ---------------------------------------------------------------------------
+# SD-11：孤儿关联行与子记录清理（init_data.main() 在 sync_rbac 之前调用独立的 cleanup_orphans）
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_sd11_sync_rbac_cleans_orphan_rows_without_touching_valid_data(fresh_db):
+    """启动序列先执行 cleanup_orphans 再执行 sync_rbac；本测试按此顺序显式调用，验证孤儿关联/子记录被清理且合法业务与 RBAC 数据保持不变。"""
+    async with fresh_db() as session:
+        await sync_quiet(session)
+        await session.commit()
+
+    # 先构造一整套合法业务数据（供应商/模型/Prompt+版本/知识库+文档+分段/工具/Agent+版本）
+    async with fresh_db() as session:
+        valid = await seed_business_data(session)
+        await session.commit()
+
+    async with fresh_db() as session:
+        admin_role = (await session.execute(select(Role).where(Role.code == "admin"))).scalar_one()
+        admin_user = await get_user_by_username(session, "admin")
+        some_perm = (await session.execute(select(Permission).limit(1))).scalar_one()
+        admin_role_id, admin_user_id, some_perm_id = admin_role.id, admin_user.id, some_perm.id
+
+        # 无外键约束（fresh_db 未开启 PRAGMA）时直接写入孤儿数据
+        await session.execute(sa_insert(user_roles).values(user_id=999999, role_id=admin_role_id))
+        await session.execute(sa_insert(user_roles).values(user_id=admin_user_id, role_id=999999))
+        await session.execute(
+            sa_insert(role_permissions).values(role_id=999999, permission_id=some_perm_id)
+        )
+        await session.execute(
+            sa_insert(role_permissions).values(role_id=admin_role_id, permission_id=999999)
+        )
+        session.add_all([
+            PromptVersion(prompt_id=999999, version="v9", content="orphan"),
+            AgentVersion(agent_id=999999, version="v9", config={}),
+            Document(knowledge_base_id=999999, file_name="orphan.md", file_type="md"),
+            Segment(knowledge_base_id=999999, document_id=999999, position=1, content="orphan"),
+            LLMModel(name="孤儿模型", model_id=unique_name("orphan-model"), provider_id=999999),
+            Agent(name="孤儿 Agent", type="conversation", model_id=999999, config={}),
+        ])
+        await session.commit()
+
+    # main() 的启动序列：先 cleanup_orphans，再 sync_rbac
+    async with fresh_db() as session:
+        with contextlib.redirect_stdout(io.StringIO()):
+            cleanup_counts = await init_data.cleanup_orphans(session)
+            await init_data.sync_rbac(session)
+        await session.commit()
+
+    async with fresh_db() as session:
+        # 关联表孤儿行被清理
+        assert (
+            await session.execute(
+                select(func.count()).select_from(user_roles).where(
+                    (user_roles.c.user_id == 999999) | (user_roles.c.role_id == 999999)
+                )
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(role_permissions).where(
+                    (role_permissions.c.role_id == 999999) | (role_permissions.c.permission_id == 999999)
+                )
+            )
+        ).scalar_one() == 0
+
+        # 子记录孤儿被清理
+        assert (
+            await session.execute(
+                select(func.count()).select_from(PromptVersion).where(PromptVersion.prompt_id == 999999)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(AgentVersion).where(AgentVersion.agent_id == 999999)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Document).where(Document.knowledge_base_id == 999999)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(Segment).where(Segment.knowledge_base_id == 999999)
+            )
+        ).scalar_one() == 0
+        assert (
+            await session.execute(
+                select(func.count()).select_from(LLMModel).where(LLMModel.provider_id == 999999)
+            )
+        ).scalar_one() == 0
+
+        # agents.model_id 指向不存在模型 → 置 NULL，Agent 行本身保留
+        orphan_agent = (
+            await session.execute(select(Agent).where(Agent.name == "孤儿 Agent"))
+        ).scalar_one()
+        assert orphan_agent.model_id is None
+
+        # 各类孤儿行均被清理（逐类计数，而不是只验证最终删除结果）
+        assert cleanup_counts == {
+            "role_permissions": 2,
+            "user_roles": 2,
+            "prompt_versions": 1,
+            "agent_versions": 1,
+            "documents": 1,
+            "segments": 1,
+            "models": 1,
+            "agents_model_null": 1,
+        }, cleanup_counts
+
+        # 合法业务数据全部保留（供应商/模型/Agent/知识库/文档/分段/Prompt/版本/工具）
+        assert await session.get(ModelProvider, valid["provider_id"]) is not None
+        assert await session.get(LLMModel, valid["model_id"]) is not None
+        valid_agent = await session.get(Agent, valid["agent_id"])
+        assert valid_agent is not None
+        assert valid_agent.model_id == valid["model_id"], "合法 Agent 的模型绑定不得被清空"
+        assert await session.get(KnowledgeBase, valid["kb_id"]) is not None
+        assert await session.get(Document, valid["doc_id"]) is not None
+        assert await session.get(Segment, valid["seg_id"]) is not None
+        assert await session.get(Segment, valid["seg2_id"]) is not None
+        assert await session.get(Prompt, valid["prompt_id"]) is not None
+        assert await session.get(PromptVersion, valid["prompt_version_id"]) is not None
+        assert await session.get(AgentVersion, valid["agent_version_id"]) is not None
+        assert await session.get(Tool, valid["tool_id"]) is not None
+
+        # 合法 RBAC 数据不受影响
+        assert await count_rows(session, Permission) == 46
+        assert await role_codes(session, "admin") == {"*"}
+        assert await role_codes(session, "operator") == set(init_data.OPERATOR_PERMISSION_CODES)
+        assert await get_user_by_username(session, "admin") is not None
+        assert await get_user_by_username(session, "operator") is not None
+
+
+# ---------------------------------------------------------------------------
 # SD-10：种子清单与权限矩阵一致性
 # ---------------------------------------------------------------------------
 
@@ -651,3 +871,39 @@ async def test_t01_tests_do_not_touch_root_chenguang_db(client, admin, db_engine
     after = file_sha256(REAL_DB) if REAL_DB.exists() else None
     assert before == after, "测试读写影响了项目根 chenguang.db"
     assert Path(str(db_engine.url.database)).resolve() != REAL_DB.resolve()
+
+
+# ---------------------------------------------------------------------------
+# 生产引擎 PRAGMA 防回归：SQLite 每条连接必须外键开启
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_production_engine_enables_sqlite_foreign_keys():
+    """直接断言生产 ``src.infra.database.engine`` 的连接启用 ``PRAGMA foreign_keys=ON``。
+
+    该用例只读取 PRAGMA（不写任何表），用于防止连接事件注册被误删导致级联语义失效。
+    根库文件不存在时跳过：``connect()`` 会创建空 SQLite 文件，破坏会话级
+    ``guard_real_database`` 的哈希校验。
+    """
+    from sqlalchemy.engine import make_url
+
+    from src.core.config import get_settings
+    from src.infra.database import engine as production_engine
+
+    database_url = get_settings().DATABASE_URL
+    if not database_url.startswith("sqlite"):
+        pytest.skip("当前 DATABASE_URL 不是 SQLite，跳过 PRAGMA 外键断言")
+
+    # 建立连接之前先确认目标文件已存在；相对路径按仓库根解析。
+    database_path = make_url(database_url).database
+    if not database_path or database_path == ":memory:":
+        pytest.skip("SQLite 内存库或缺少文件路径，跳过生产 engine PRAGMA 检查")
+    db_file = Path(database_path)
+    if not db_file.is_absolute():
+        db_file = (ROOT / db_file).resolve()
+    if not db_file.exists() or not REAL_DB.exists():
+        pytest.skip("根库不存在，跳过生产 engine PRAGMA 检查")
+
+    async with production_engine.connect() as conn:
+        foreign_keys = (await conn.exec_driver_sql("PRAGMA foreign_keys")).scalar_one()
+    assert foreign_keys == 1, "生产 SQLite 连接未开启外键约束（PRAGMA foreign_keys != 1）"

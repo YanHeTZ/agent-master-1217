@@ -1,4 +1,5 @@
 from src.core.config import get_settings
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
 settings = get_settings()
@@ -14,6 +15,21 @@ engine = create_async_engine(
     pool_pre_ping=True, # 连接池在获取连接时，会先测试连接是否可用
 
 )
+
+
+# SQLite 默认不启用外键约束；仅在 DATABASE_URL 为 sqlite 时为每条连接开启 PRAGMA，
+# 使其 ON DELETE CASCADE / SET NULL 行为与 MySQL 对齐。
+if settings.DATABASE_URL.startswith("sqlite"):
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _enable_sqlite_foreign_keys(dbapi_connection, connection_record) -> None:
+        """在 SQLite 连接建立时启用外键约束。"""
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA foreign_keys=ON")
+        finally:
+            cursor.close()
+
 
 
 # 2. 创建会话工厂

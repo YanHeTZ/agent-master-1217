@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.exceptions import BizException
 from src.core.base_schema import PageResult
@@ -90,6 +91,11 @@ class PromptService:
         prompt = await self.repo.get_by_id(prompt_id)
         if not prompt:
             raise BizException(code=42001, message="Prompt 不存在")
+        # 显式清理版本记录：delete_by_id 走 Core DELETE，不经过 ORM cascade；
+        # SQLite 未开启外键时 ON DELETE CASCADE 也不生效，这里保证不产生孤儿版本。
+        await self.repo.db.execute(
+            delete(PromptVersion).where(PromptVersion.prompt_id == prompt_id)
+        )
         await self.repo.delete_by_id(prompt_id)
 
     async def publish(

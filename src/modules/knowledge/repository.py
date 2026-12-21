@@ -1,5 +1,6 @@
 from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from src.core.base_repository import BaseRepository
 from src.modules.knowledge.model import KnowledgeBase, Document, Segment
 
@@ -87,6 +88,17 @@ class SegmentRepository(BaseRepository[Segment]):
     async def get_all_by_kb(self, kb_id: int) -> list[Segment]:
         """获取知识库所有分段（用于检索测试）"""
         stmt = select(Segment).where(Segment.knowledge_base_id == kb_id)
+        result = await self.db.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_all_by_kb_with_document(self, kb_id: int) -> list[Segment]:
+        """获取知识库所有分段，并预加载所属文档（用于检索测试，避免异步懒加载）。"""
+        stmt = (
+            select(Segment)
+            .options(selectinload(Segment.document))
+            .where(Segment.knowledge_base_id == kb_id)
+            .order_by(Segment.document_id, Segment.position)
+        )
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
 
