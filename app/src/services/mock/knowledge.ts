@@ -1,5 +1,9 @@
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead, PageResult, KnowledgeBaseConfig, RetrievalTestResult } from '../api/knowledge';
 
+type KnowledgeBaseInput = Partial<Pick<KnowledgeBaseRead,
+  'name' | 'description' | 'embedding_model' | 'chunk_size' | 'chunk_overlap' |
+  'chunk_method' | 'retrieval_strategy' | 'top_k' | 'similarity_threshold'>>;
+
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const mockKBs: KnowledgeBaseRead[] = [
@@ -47,11 +51,11 @@ export const mockKnowledgeService = {
     return { ...kb };
   },
 
-  async createKnowledgeBase(data: any): Promise<KnowledgeBaseRead> {
+  async createKnowledgeBase(data: KnowledgeBaseInput): Promise<KnowledgeBaseRead> {
     await delay(400);
     const newKb: KnowledgeBaseRead = {
       id: mockKBs.length + 1,
-      name: data.name,
+      name: data.name ?? '',
       description: data.description || null,
       status: 'empty',
       document_count: 0,
@@ -71,7 +75,7 @@ export const mockKnowledgeService = {
     return newKb;
   },
 
-  async updateKnowledgeBase(id: number, data: any): Promise<KnowledgeBaseRead> {
+  async updateKnowledgeBase(id: number, data: KnowledgeBaseInput): Promise<KnowledgeBaseRead> {
     await delay(300);
     const idx = mockKBs.findIndex(k => k.id === id);
     if (idx === -1) throw new Error('知识库不存在');
@@ -160,12 +164,19 @@ export const mockKnowledgeService = {
     return { items: filtered.slice(start, start + page_size), total: filtered.length, page, page_size };
   },
 
-  async updateSegment(kbId: number, segId: number, data: any): Promise<SegmentRead> {
+  async updateSegment(kbId: number, segId: number, data: Partial<{ content: string }>): Promise<SegmentRead> {
     await delay(300);
     const idx = mockSegments.findIndex(s => s.id === segId && s.knowledge_base_id === kbId);
     if (idx === -1) throw new Error('分段不存在');
     mockSegments[idx] = { ...mockSegments[idx], ...data, updated_at: new Date().toISOString() };
     return { ...mockSegments[idx] };
+  },
+
+  async deleteSegment(kbId: number, segId: number): Promise<void> {
+    await delay(300);
+    const idx = mockSegments.findIndex(s => s.id === segId && s.knowledge_base_id === kbId);
+    if (idx === -1) throw new Error('分段不存在');
+    mockSegments.splice(idx, 1);
   },
 
   async testRetrieval(kbId: number, params: { query: string; strategy?: string; top_k?: number; similarity_threshold?: number }): Promise<RetrievalTestResult[]> {

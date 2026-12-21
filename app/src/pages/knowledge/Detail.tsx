@@ -15,10 +15,12 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { Upload, FileText, Trash2, Eye, RefreshCw, CheckCircle, AlertCircle, Loader2, Save, TestTube } from 'lucide-react';
+import { Upload, FileText, Trash2, Eye, RefreshCw, Loader2, Save, TestTube } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead, KnowledgeBaseConfig } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
+import PermissionGate from '@/components/PermissionGate';
+import { usePermission } from '@/contexts/auth-context';
 
 const PAGE_SIZE = 5;
 
@@ -26,6 +28,8 @@ export default function KnowledgeDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const kbId = Number(id);
+  const { hasPermission } = usePermission();
+  const canUpdate = hasPermission('knowledge:update');
 
   const [kb, setKb] = useState<KnowledgeBaseRead | null>(null);
   const [documents, setDocuments] = useState<DocumentRead[]>([]);
@@ -164,14 +168,18 @@ export default function KnowledgeDetail() {
           <p className="text-xs text-muted-foreground">{kb.description}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
-            <TestTube className="h-4 w-4 mr-1" />检索测试
-          </Button>
+          <PermissionGate permission="knowledge:test">
+            <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
+              <TestTube className="h-4 w-4 mr-1" />检索测试
+            </Button>
+          </PermissionGate>
           <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
-          <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
-            {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
-            {uploading ? '上传中...' : '上传文档'}
-          </Button>
+          <PermissionGate permission="knowledge:upload">
+            <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
+              {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
+              {uploading ? '上传中...' : '上传文档'}
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -230,13 +238,17 @@ export default function KnowledgeDetail() {
                               <Eye className="h-4 w-4" />
                             </Button>
                             {doc.status === 'failed' && (
-                              <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
-                                <RefreshCw className="h-4 w-4" />
-                              </Button>
+                              <PermissionGate permission="knowledge:update">
+                                <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
+                                  <RefreshCw className="h-4 w-4" />
+                                </Button>
+                              </PermissionGate>
                             )}
-                            <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <PermissionGate permission="knowledge:delete">
+                              <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </PermissionGate>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -290,7 +302,7 @@ export default function KnowledgeDetail() {
                   <CardContent>
                     <div className="space-y-1.5">
                       <Label>模型</Label>
-                      <Select value={configForm.embedding_model} onValueChange={v => setConfig('embedding_model', v)}>
+                      <Select value={configForm.embedding_model} onValueChange={v => setConfig('embedding_model', v)} disabled={!canUpdate}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="text-embedding-3-small">text-embedding-3-small</SelectItem>
@@ -306,7 +318,7 @@ export default function KnowledgeDetail() {
                   <CardContent className="space-y-4">
                     <div className="space-y-1.5">
                       <Label>分段方式</Label>
-                      <Select value={configForm.chunk_method} onValueChange={v => setConfig('chunk_method', v)}>
+                      <Select value={configForm.chunk_method} onValueChange={v => setConfig('chunk_method', v)} disabled={!canUpdate}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="fixed">固定长度</SelectItem>
@@ -318,11 +330,11 @@ export default function KnowledgeDetail() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <Label>分段大小（tokens）</Label>
-                        <Input type="number" min={100} max={2000} value={configForm.chunk_size} onChange={e => setConfig('chunk_size', Number(e.target.value))} />
+                        <Input type="number" min={100} max={2000} value={configForm.chunk_size} onChange={e => setConfig('chunk_size', Number(e.target.value))} disabled={!canUpdate} />
                       </div>
                       <div className="space-y-1.5">
                         <Label>重叠大小（tokens）</Label>
-                        <Input type="number" min={0} max={500} value={configForm.chunk_overlap} onChange={e => setConfig('chunk_overlap', Number(e.target.value))} />
+                        <Input type="number" min={0} max={500} value={configForm.chunk_overlap} onChange={e => setConfig('chunk_overlap', Number(e.target.value))} disabled={!canUpdate} />
                       </div>
                     </div>
                   </CardContent>
@@ -334,7 +346,7 @@ export default function KnowledgeDetail() {
                   <CardContent className="space-y-4">
                     <div className="space-y-1.5">
                       <Label>检索方式</Label>
-                      <Select value={configForm.retrieval_strategy} onValueChange={v => setConfig('retrieval_strategy', v)}>
+                      <Select value={configForm.retrieval_strategy} onValueChange={v => setConfig('retrieval_strategy', v)} disabled={!canUpdate}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="vector">向量检索</SelectItem>
@@ -346,19 +358,21 @@ export default function KnowledgeDetail() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <Label>Top K</Label>
-                        <Input type="number" min={1} max={20} value={configForm.top_k} onChange={e => setConfig('top_k', Number(e.target.value))} />
+                        <Input type="number" min={1} max={20} value={configForm.top_k} onChange={e => setConfig('top_k', Number(e.target.value))} disabled={!canUpdate} />
                       </div>
                       <div className="space-y-1.5">
                         <Label>相似度阈值</Label>
-                        <Input type="number" min={0} max={1} step={0.05} value={configForm.similarity_threshold} onChange={e => setConfig('similarity_threshold', Number(e.target.value))} />
+                        <Input type="number" min={0} max={1} step={0.05} value={configForm.similarity_threshold} onChange={e => setConfig('similarity_threshold', Number(e.target.value))} disabled={!canUpdate} />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-                <Button onClick={handleSaveConfig} disabled={configSaving}>
-                  {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                  保存配置
-                </Button>
+                <PermissionGate permission="knowledge:update">
+                  <Button onClick={handleSaveConfig} disabled={configSaving}>
+                    {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                    保存配置
+                  </Button>
+                </PermissionGate>
               </div>
             </div>
           </TabsContent>

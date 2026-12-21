@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -7,9 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Bot, User, Lock, RefreshCw } from 'lucide-react'
 import { authService } from '@/services/auth'
 import { USE_MOCK } from '@/services/config'
+import { useAuth } from '@/contexts/auth-context'
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { refresh } = useAuth()
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [captchaInput, setCaptchaInput] = useState('')
@@ -84,7 +88,13 @@ export default function Login() {
         captcha_key: captchaKey,
         captcha_code: captchaInput,
       })
-      navigate('/', { replace: true })
+      // 登录成功后拉取当前用户与权限快照，再进入目标页面
+      await refresh()
+      if (!authService.isLoggedIn()) {
+        setError('登录状态校验失败，请重新登录')
+        return
+      }
+      navigate(from, { replace: true })
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '登录失败'
       setError(msg)

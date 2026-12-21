@@ -5,11 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toolService } from '@/services/tool';
 import type { ToolRead } from '@/services/tool';
+import PermissionGate from '@/components/PermissionGate';
 
 export default function ToolDetail() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +17,7 @@ export default function ToolDetail() {
   const [tool, setTool] = useState<ToolRead | null>(null);
   const [loading, setLoading] = useState(true);
   const [testInput, setTestInput] = useState('{}');
-  const [testResult, setTestResult] = useState<{ success: boolean; output: any; error: string | null; latency_ms: number } | null>(null);
+  const [testResult, setTestResult] = useState<{ success: boolean; output: unknown; error: string | null; latency_ms: number } | null>(null);
   const [testing, setTesting] = useState(false);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function ToolDetail() {
   const handleTest = async () => {
     try {
       setTesting(true);
-      let input: Record<string, any> = {};
+      let input: Record<string, unknown> = {};
       try { input = JSON.parse(testInput); } catch { alert('输入参数不是合法的JSON'); return; }
       const result = await toolService.testTool(Number(id), input);
       setTestResult(result);
@@ -72,7 +72,9 @@ export default function ToolDetail() {
             </div>
           </div>
         </div>
-        <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        <PermissionGate permission="tool:update">
+          <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        </PermissionGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -151,10 +153,12 @@ export default function ToolDetail() {
                   placeholder='{"param1": "value1"}'
                 />
               </div>
-              <Button className="w-full" onClick={handleTest} disabled={testing}>
-                <Play className="h-4 w-4 mr-2" />
-                {testing ? '执行中...' : '执行测试'}
-              </Button>
+              <PermissionGate permission="tool:test">
+                <Button className="w-full" onClick={handleTest} disabled={testing}>
+                  <Play className="h-4 w-4 mr-2" />
+                  {testing ? '执行中...' : '执行测试'}
+                </Button>
+              </PermissionGate>
             </CardContent>
           </Card>
 

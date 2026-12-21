@@ -1,5 +1,6 @@
 import { API_BASE } from '../config'
-import { tokenStorage } from './client'
+import { apiClient, tokenStorage } from './client'
+import type { CurrentUser } from '../types/auth'
 
 export interface LoginRequest {
   username: string
@@ -51,6 +52,10 @@ export const apiAuthService = {
     const result = await rawPost<TokenResponse>('/auth/login', data)
     tokenStorage.set(result.access_token)
     return result
+  },
+
+  async getCurrentUser(): Promise<CurrentUser> {
+    return apiClient.get<CurrentUser>('/users/me')
   },
 
   logout() {

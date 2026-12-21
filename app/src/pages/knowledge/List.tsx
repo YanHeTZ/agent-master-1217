@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
+import PermissionGate from '@/components/PermissionGate';
 
 const PAGE_SIZE = 5;
 
@@ -74,9 +75,11 @@ export default function KnowledgeList() {
           <h1 className="text-3xl font-bold">知识库管理</h1>
           <p className="text-muted-foreground mt-1">管理RAG知识库和文档</p>
         </div>
-        <Button onClick={() => navigate('/knowledge/create')}>
-          <Plus className="h-4 w-4 mr-2" />创建知识库
-        </Button>
+        <PermissionGate permission="knowledge:create">
+          <Button onClick={() => navigate('/knowledge/create')}>
+            <Plus className="h-4 w-4 mr-2" />创建知识库
+          </Button>
+        </PermissionGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -146,9 +149,11 @@ export default function KnowledgeList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/knowledge/${kb.id}`)}>
                         <Settings className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <PermissionGate permission="knowledge:delete">
+                        <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

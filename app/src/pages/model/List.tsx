@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { modelService } from '@/services/model';
 import type { ModelRead } from '@/services/model';
 import Pagination from '@/components/Pagination';
+import PermissionGate from '@/components/PermissionGate';
 
 const PAGE_SIZE = 5;
 
@@ -70,12 +71,16 @@ export default function ModelList() {
           <p className="text-muted-foreground mt-1">管理和配置AI模型</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate('/models/providers')}>
-            <Settings className="mr-2 h-4 w-4" />供应商管理
-          </Button>
-          <Button onClick={() => navigate('/models/create')}>
-            <Plus className="mr-2 h-4 w-4" />添加模型
-          </Button>
+          <PermissionGate permission="provider:list">
+            <Button variant="outline" onClick={() => navigate('/models/providers')}>
+              <Settings className="mr-2 h-4 w-4" />供应商管理
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission="model:create">
+            <Button onClick={() => navigate('/models/create')}>
+              <Plus className="mr-2 h-4 w-4" />添加模型
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -150,12 +155,16 @@ export default function ModelList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/test`)}>
                         <MessageSquare className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <PermissionGate permission="model:update">
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate permission="model:delete">
+                        <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

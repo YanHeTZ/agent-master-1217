@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { SegmentRead, DocumentRead } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
+import PermissionGate from '@/components/PermissionGate';
 
 const PAGE_SIZE = 5;
 
@@ -67,6 +68,14 @@ export default function KnowledgeSegments() {
     } catch (e) { console.error(e); }
   };
 
+  const handleDelete = async (seg: SegmentRead) => {
+    if (!confirm(`确定要删除第 ${seg.position} 段吗？此操作无法撤销。`)) return;
+    try {
+      await knowledgeService.deleteSegment(kbId, seg.id);
+      loadSegments();
+    } catch (e) { console.error(e); }
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="px-6 py-4 border-b bg-white shrink-0">
@@ -107,12 +116,23 @@ export default function KnowledgeSegments() {
                     </div>
                     <div className="flex gap-2">
                       {editingId === seg.id ? (
-                        <>
-                          <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
-                          <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
-                        </>
+                        <PermissionGate permission="knowledge:update">
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
+                            <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
+                          </div>
+                        </PermissionGate>
                       ) : (
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        <div className="flex gap-2">
+                          <PermissionGate permission="knowledge:update">
+                            <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                          </PermissionGate>
+                          <PermissionGate permission="knowledge:delete">
+                            <Button variant="ghost" size="sm" title="删除分段" onClick={() => handleDelete(seg)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </PermissionGate>
+                        </div>
                       )}
                     </div>
                   </div>

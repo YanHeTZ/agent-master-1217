@@ -13,6 +13,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import Pagination from '@/components/Pagination'
+import PermissionGate from '@/components/PermissionGate'
 import { USE_MOCK } from '@/services/config'
 import { apiSystemService } from '@/services/api/system'
 import type { BackendRole, BackendPermission } from '@/services/api/system'
@@ -63,7 +64,7 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
     try {
       if (USE_MOCK) {
         if (role) await mockSystemService.updateRole(String(role.id), { name: form.name, description: form.description } as Role)
-        else await mockSystemService.createRole({ name: form.code, displayName: form.name, description: form.description } as Role)
+        else await mockSystemService.createRole({ name: form.code, displayName: form.name, description: form.description } as unknown as Role)
       } else {
         if (role) await apiSystemService.updateRole(role.id as number, { name: form.name, description: form.description || undefined })
         else await apiSystemService.createRole({ code: form.code, name: form.name, description: form.description || undefined })
@@ -178,8 +179,9 @@ export default function SystemRoles() {
     try {
       if (USE_MOCK) {
         const res = await mockSystemService.getRolesPaged({ page, pageSize: PAGE_SIZE, keyword: search || undefined })
-        setRoles((res.data as Role[]).map(toRowMock))
-        setTotal(res.total)
+        const mockPage = res as unknown as { data: Role[]; total: number }
+        setRoles(mockPage.data.map(toRowMock))
+        setTotal(mockPage.total)
       } else {
         const res = await apiSystemService.searchRoles({ page, page_size: PAGE_SIZE, keyword: search || undefined })
         setRoles(res.items.map(toRow))
@@ -210,9 +212,11 @@ export default function SystemRoles() {
           <h1 className="text-3xl font-bold">角色管理</h1>
           <p className="text-muted-foreground mt-1">管理系统角色和权限分配</p>
         </div>
-        <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />创建角色
-        </Button>
+        <PermissionGate permission="role:create">
+          <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
+            <Plus className="h-4 w-4 mr-2" />创建角色
+          </Button>
+        </PermissionGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -262,20 +266,26 @@ export default function SystemRoles() {
                   <TableCell>{r.permissions.length}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditRole(r); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      {!USE_MOCK && (
-                        <Button variant="ghost" size="sm" title="分配权限"
-                          onClick={() => { setAssignRole(r); setAssignOpen(true) }}>
-                          分配权限
+                      <PermissionGate permission="role:update">
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditRole(r); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
                         </Button>
+                      </PermissionGate>
+                      {!USE_MOCK && (
+                        <PermissionGate permission="role:assign">
+                          <Button variant="ghost" size="sm" title="分配权限"
+                            onClick={() => { setAssignRole(r); setAssignOpen(true) }}>
+                            分配权限
+                          </Button>
+                        </PermissionGate>
                       )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      <PermissionGate permission="role:delete">
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

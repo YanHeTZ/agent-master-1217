@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
+import PermissionGate from '@/components/PermissionGate';
 
 const PAGE_SIZE = 5;
 
@@ -129,10 +130,12 @@ export default function KnowledgeDocuments() {
         </div>
         <div className="flex items-center gap-2">
           <input type="file" id="file-upload" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
-          <Button onClick={() => document.getElementById('file-upload')?.click()} disabled={uploading}>
-            {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
-            {uploading ? '上传中...' : '上传文档'}
-          </Button>
+          <PermissionGate permission="knowledge:upload">
+            <Button onClick={() => document.getElementById('file-upload')?.click()} disabled={uploading}>
+              {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+              {uploading ? '上传中...' : '上传文档'}
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -193,13 +196,17 @@ export default function KnowledgeDocuments() {
                           <Eye className="h-4 w-4" />
                         </Button>
                         {doc.status === 'failed' && (
-                          <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
-                            <RefreshCw className="h-4 w-4" />
-                          </Button>
+                          <PermissionGate permission="knowledge:update">
+                            <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
+                              <RefreshCw className="h-4 w-4" />
+                            </Button>
+                          </PermissionGate>
                         )}
-                        <Button variant="ghost" size="sm" title="删除" onClick={() => handleDelete(doc.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <PermissionGate permission="knowledge:delete">
+                          <Button variant="ghost" size="sm" title="删除" onClick={() => handleDelete(doc.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>

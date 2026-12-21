@@ -16,6 +16,7 @@ import {
 import { Plus, Trash2, Loader2, ArrowLeft, History } from 'lucide-react';
 import { promptService } from '@/services/prompt';
 import type { PromptVariableSchema } from '@/services/prompt';
+import PermissionGate from '@/components/PermissionGate';
 
 const CATEGORIES = [
   { value: 'customer-service', label: '客服' },
@@ -185,13 +186,17 @@ export default function PromptCreate() {
               <History className="h-4 w-4 mr-1" />版本历史
             </Button>
           )}
-          <Button variant="outline" disabled={saving} onClick={handleSaveDraft}>
-            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            保存草稿
-          </Button>
-          <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
-            发布
-          </Button>
+          <PermissionGate permission={isEdit ? 'prompt:update' : 'prompt:create'}>
+            <Button variant="outline" disabled={saving} onClick={handleSaveDraft}>
+              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              保存草稿
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission="prompt:publish">
+            <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
+              发布
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
