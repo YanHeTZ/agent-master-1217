@@ -3,15 +3,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Activity, TrendingUp, DollarSign, Bot, AlertCircle, CheckCircle2, Info } from 'lucide-react'
 import { dashboardService } from '@/services/dashboard'
-import type { DashboardStats, TrendData, AgentRanking, Alert, ResourceUsage } from '@/services/types/dashboard'
+import type { DashboardStats, AgentRanking, Alert, ResourceUsage } from '@/services/types/dashboard'
 
 export default function Dashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
-  const [trends, setTrends] = useState<TrendData[]>([])
   const [topAgents, setTopAgents] = useState<AgentRanking[]>([])
   const [alerts, setAlerts] = useState<Alert[]>([])
   const [resources, setResources] = useState<ResourceUsage[]>([])
   const [loading, setLoading] = useState(true)
+  const [usingDemoData, setUsingDemoData] = useState(false)
 
   useEffect(() => {
     loadData()
@@ -19,20 +19,34 @@ export default function Dashboard() {
 
   const loadData = async () => {
     try {
-      const [statsData, trendsData, agentsData, alertsData, resourcesData] = await Promise.all([
+      const [statsData, agentsData, alertsData, resourcesData] = await Promise.all([
         dashboardService.getDashboardStats(),
-        dashboardService.getTrendData(),
         dashboardService.getTopAgents(),
         dashboardService.getRecentAlerts(),
         dashboardService.getResourceUsage()
       ])
       setStats(statsData)
-      setTrends(trendsData)
       setTopAgents(agentsData)
       setAlerts(alertsData)
       setResources(resourcesData)
     } catch (error) {
-      console.error('Failed to load dashboard data:', error)
+      console.error('Failed to load dashboard data, using demo data:', error)
+      try {
+        const { mockDashboardService } = await import('@/services/mock/dashboard')
+        const [statsData, agentsData, alertsData, resourcesData] = await Promise.all([
+          mockDashboardService.getDashboardStats(),
+          mockDashboardService.getTopAgents(),
+          mockDashboardService.getRecentAlerts(),
+          mockDashboardService.getResourceUsage()
+        ])
+        setStats(statsData)
+        setTopAgents(agentsData)
+        setAlerts(alertsData)
+        setResources(resourcesData)
+        setUsingDemoData(true)
+      } catch (fallbackError) {
+        console.error('Failed to load demo dashboard data:', fallbackError)
+      }
     } finally {
       setLoading(false)
     }
@@ -75,7 +89,10 @@ export default function Dashboard() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">工作台</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">工作台</h2>
+          {usingDemoData && <Badge variant="outline">演示数据</Badge>}
+        </div>
         <p className="text-muted-foreground">欢迎回来，查看平台运行状态</p>
       </div>
 
@@ -184,7 +201,7 @@ export default function Dashboard() {
                     <p className="text-sm font-medium">{alert.message}</p>
                     <p className="text-xs text-muted-foreground mt-1">{alert.time}</p>
                   </div>
-                  <Badge variant={alert.status === 'resolved' ? 'secondary' : 'default'}>
+                  <Badge variant={alert.status === 'resolved' ? 'secondary' : 'warning'}>
                     {alert.status === 'resolved' ? '已处理' : '未处理'}
                   </Badge>
                 </div>

@@ -126,7 +126,7 @@ export default function SystemAudit() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">审计日志</h1>
+          <h1 className="text-2xl font-bold">审计日志</h1>
           <p className="text-muted-foreground mt-1">查看系统操作记录</p>
         </div>
         <Button onClick={handleExport}>

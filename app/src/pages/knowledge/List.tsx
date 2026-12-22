@@ -54,11 +54,11 @@ export default function KnowledgeList() {
   };
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
-      ready: { label: '就绪', variant: 'default' },
-      indexing: { label: '索引中', variant: 'secondary' },
+    const map: Record<string, { label: string; variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+      ready: { label: '就绪', variant: 'success' },
+      indexing: { label: '索引中', variant: 'warning' },
       error: { label: '错误', variant: 'destructive' },
-      empty: { label: '空', variant: 'outline' },
+      empty: { label: '空', variant: 'secondary' },
     };
     const cfg = map[status] || { label: status, variant: 'secondary' as const };
     return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
@@ -72,7 +72,7 @@ export default function KnowledgeList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">知识库管理</h1>
+          <h1 className="text-2xl font-bold">知识库管理</h1>
           <p className="text-muted-foreground mt-1">管理RAG知识库和文档</p>
         </div>
         <PermissionGate permission="knowledge:create">

@@ -63,8 +63,8 @@ export default function PromptList() {
   };
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
-      published: { label: '已发布', variant: 'default' },
+    const map: Record<string, { label: string; variant: 'success' | 'secondary' | 'outline' }> = {
+      published: { label: '已发布', variant: 'success' },
       draft: { label: '草稿', variant: 'secondary' },
       archived: { label: '已归档', variant: 'outline' },
     };
@@ -79,7 +79,7 @@ export default function PromptList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Prompt管理</h1>
+          <h1 className="text-2xl font-bold">Prompt管理</h1>
           <p className="text-muted-foreground mt-1">管理和优化提示词模板</p>
         </div>
         <PermissionGate permission="prompt:create">

@@ -70,7 +70,7 @@ export default function AnalyticsCosts() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">费用分析</h1>
+          <h1 className="text-2xl font-bold">费用分析</h1>
           <p className="text-muted-foreground mt-1">查看和分析系统费用</p>
         </div>
         <div className="flex items-center gap-2">

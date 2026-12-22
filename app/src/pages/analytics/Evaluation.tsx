@@ -60,7 +60,7 @@ export default function AnalyticsEvaluation() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">效果评估</h1>
+        <h1 className="text-2xl font-bold">效果评估</h1>
         <p className="text-muted-foreground mt-1">查看Agent效果和用户满意度</p>
       </div>
 

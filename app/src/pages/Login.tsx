@@ -105,17 +105,17 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#EFF6FF] via-[#F8FAFC] to-[#DBEAFE] p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl shadow-sm mb-4">
             <Bot className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">辰光 Agent</h1>
-          <p className="text-gray-500 mt-2">企业级智能Agent管理平台</p>
+          <h1 className="text-3xl font-bold text-foreground">辰光 Agent</h1>
+          <p className="text-muted-foreground mt-2">企业级智能Agent管理平台</p>
         </div>
 
-        <Card className="shadow-xl">
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle>登录</CardTitle>
             <CardDescription>使用您的账户登录平台</CardDescription>
@@ -125,7 +125,7 @@ export default function Login() {
               <div className="space-y-2">
                 <Label htmlFor="username">用户名</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="username"
                     type="text"
@@ -142,7 +142,7 @@ export default function Login() {
               <div className="space-y-2">
                 <Label htmlFor="password">密码</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
                     type="password"
@@ -171,20 +171,20 @@ export default function Login() {
                     autoComplete="off"
                   />
                   <div
-                    className="w-28 h-10 bg-gradient-to-r from-blue-100 to-purple-100 rounded-md flex items-center justify-center cursor-pointer select-none border-2 border-gray-200 hover:border-gray-300 transition-colors overflow-hidden"
+                    className="w-28 h-10 bg-accent rounded-md flex items-center justify-center cursor-pointer select-none border-2 border-border hover:border-primary/40 transition-colors overflow-hidden"
                     onClick={loadCaptcha}
                     title="点击刷新验证码"
                   >
                     {captchaLoading ? (
-                      <RefreshCw className="h-4 w-4 animate-spin text-gray-400" />
+                      <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : USE_MOCK ? (
-                      <span className="text-xl font-bold tracking-wider text-gray-700 line-through decoration-gray-400 decoration-2">
+                      <span className="text-xl font-bold tracking-wider text-foreground line-through decoration-muted-foreground decoration-2">
                         {mockCaptchaCode}
                       </span>
                     ) : captchaImage ? (
                       <img src={captchaImage} alt="验证码" className="h-full w-full object-contain" />
                     ) : (
-                      <RefreshCw className="h-4 w-4 text-gray-400" />
+                      <RefreshCw className="h-4 w-4 text-muted-foreground" />
                     )}
                   </div>
                   <Button
@@ -198,7 +198,7 @@ export default function Login() {
                     <RefreshCw className={`h-4 w-4 ${captchaLoading ? 'animate-spin' : ''}`} />
                   </Button>
                 </div>
-                <p className="text-xs text-gray-500">点击验证码图片可刷新</p>
+                <p className="text-xs text-muted-foreground">点击验证码图片可刷新</p>
               </div>
 
               {error && (
@@ -214,7 +214,7 @@ export default function Login() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-gray-500 mt-8">
+        <p className="text-center text-sm text-muted-foreground mt-8">
           © 2025 辰光 Agent. All rights reserved.
         </p>
       </div>

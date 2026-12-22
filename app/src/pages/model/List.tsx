@@ -54,8 +54,8 @@ export default function ModelList() {
   };
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
-      available: { label: '可用', variant: 'default' },
+    const map: Record<string, { label: string; variant: 'success' | 'secondary' | 'destructive' }> = {
+      available: { label: '可用', variant: 'success' },
       unavailable: { label: '不可用', variant: 'secondary' },
       rate_limited: { label: '限流中', variant: 'destructive' },
     };
@@ -67,7 +67,7 @@ export default function ModelList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">模型管理</h1>
+          <h1 className="text-2xl font-bold">模型管理</h1>
           <p className="text-muted-foreground mt-1">管理和配置AI模型</p>
         </div>
         <div className="flex gap-2">

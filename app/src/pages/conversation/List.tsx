@@ -49,9 +49,9 @@ export default function ConversationList() {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      completed: 'default',
-      active: 'secondary',
+    const variants: Record<string, 'success' | 'warning' | 'destructive'> = {
+      completed: 'success',
+      active: 'warning',
       failed: 'destructive',
     };
     const labels: Record<string, string> = {
@@ -64,7 +64,7 @@ export default function ConversationList() {
 
   const getSatisfactionBadge = (score?: number) => {
     if (!score) return null;
-    const variant = score >= 4 ? 'default' : score >= 3 ? 'secondary' : 'destructive';
+    const variant = score >= 4 ? 'success' : score >= 3 ? 'secondary' : 'destructive';
     return <Badge variant={variant}>{score}分</Badge>;
   };
 
@@ -77,7 +77,7 @@ export default function ConversationList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">对话日志</h1>
+          <h1 className="text-2xl font-bold">对话日志</h1>
           <p className="text-muted-foreground mt-1">查看和分析对话记录</p>
         </div>
       </div>
@@ -113,7 +113,10 @@ export default function ConversationList() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {((conversations.filter(c => c.status === 'completed').length / conversations.length) * 100).toFixed(1)}%
+              {(conversations.length
+                ? (conversations.filter(c => c.status === 'completed').length / conversations.length) * 100
+                : 0
+              ).toFixed(1)}%
             </div>
           </CardContent>
         </Card>

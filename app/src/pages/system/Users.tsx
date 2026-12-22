@@ -188,7 +188,7 @@ export default function SystemUsers() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">用户管理</h1>
+          <h1 className="text-2xl font-bold">用户管理</h1>
           <p className="text-muted-foreground mt-1">管理系统用户账号</p>
         </div>
         <PermissionGate permission="user:create">
@@ -243,7 +243,7 @@ export default function SystemUsers() {
                   <TableCell className="font-medium">{u.username}</TableCell>
                   <TableCell>{u.email}</TableCell>
                   <TableCell>
-                    <Badge variant={u.isActive ? 'default' : 'secondary'}>
+                    <Badge variant={u.isActive ? 'success' : 'secondary'}>
                       {u.isActive ? '活跃' : '停用'}
                     </Badge>
                   </TableCell>

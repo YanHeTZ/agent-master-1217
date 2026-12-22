@@ -96,7 +96,7 @@ export default function Settings() {
   return (
     <div className="p-6 space-y-6 max-w-4xl">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">账户设置</h2>
+        <h2 className="text-2xl font-bold tracking-tight">账户设置</h2>
         <p className="text-muted-foreground">管理您的账户安全和偏好设置</p>
       </div>
 

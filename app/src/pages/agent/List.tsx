@@ -67,11 +67,11 @@ export default function AgentList() {
   }
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-      active: { label: '运行中', variant: 'default' },
+    const map: Record<string, { label: string; variant: 'success' | 'secondary' | 'destructive' | 'warning' }> = {
+      active: { label: '运行中', variant: 'success' },
       inactive: { label: '已停止', variant: 'secondary' },
       error: { label: '错误', variant: 'destructive' },
-      draft: { label: '草稿', variant: 'outline' },
+      draft: { label: '草稿', variant: 'warning' },
     }
     const cfg = map[status] || map.draft
     return <Badge variant={cfg.variant}>{cfg.label}</Badge>
@@ -88,7 +88,7 @@ export default function AgentList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Agent管理</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Agent管理</h2>
           <p className="text-muted-foreground">创建和管理智能Agent</p>
         </div>
         <PermissionGate permission="agent:create">

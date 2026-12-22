@@ -65,7 +65,7 @@ export default function Profile() {
   return (
     <div className="p-6 space-y-6 max-w-4xl">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">个人资料</h2>
+        <h2 className="text-2xl font-bold tracking-tight">个人资料</h2>
         <p className="text-muted-foreground">管理您的个人信息和偏好设置</p>
       </div>
 
@@ -77,7 +77,7 @@ export default function Profile() {
               <div className="relative">
                 <Avatar className="h-24 w-24 border-4 border-white shadow-lg">
                   <AvatarImage src={profile.avatar} />
-                  <AvatarFallback className="text-2xl bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                  <AvatarFallback className="text-2xl bg-primary font-semibold text-primary-foreground">
                     {profile.name.charAt(0)}
                   </AvatarFallback>
                 </Avatar>

@@ -92,8 +92,8 @@ export default function ModelProviders() {
   };
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
-      connected: { label: '已连接', variant: 'default' },
+    const map: Record<string, { label: string; variant: 'success' | 'secondary' | 'destructive' }> = {
+      connected: { label: '已连接', variant: 'success' },
       disconnected: { label: '未连接', variant: 'secondary' },
       error: { label: '错误', variant: 'destructive' },
     };
@@ -105,7 +105,7 @@ export default function ModelProviders() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">供应商管理</h1>
+          <h1 className="text-2xl font-bold">供应商管理</h1>
           <p className="text-muted-foreground mt-1">配置和管理模型供应商</p>
         </div>
         <PermissionGate permission="provider:create">

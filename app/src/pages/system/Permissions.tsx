@@ -174,7 +174,7 @@ export default function SystemPermissions() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">权限管理</h1>
+          <h1 className="text-2xl font-bold">权限管理</h1>
           <p className="text-muted-foreground mt-1">管理系统权限项，分配给角色使用</p>
         </div>
         <PermissionGate permission="permission:create">

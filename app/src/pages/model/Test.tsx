@@ -211,7 +211,7 @@ export default function ModelTest() {
         <Button variant="ghost" onClick={() => navigate('/models')}>
           <ArrowLeft className="mr-2 h-4 w-4" />返回模型列表
         </Button>
-        <h1 className="text-3xl font-bold">模型测试 - {model.name}</h1>
+        <h1 className="text-2xl font-bold">模型测试 - {model.name}</h1>
       </div>
 
       <Card>
@@ -280,8 +280,8 @@ export default function ModelTest() {
                         {message.type === 'tool_result' && message.toolResult && (
                           <div className="mt-2 p-2 bg-gray-100 rounded">
                             <div className="flex items-center gap-2 mb-1">
-                              <Wrench className="h-4 w-4 text-purple-500" />
-                              <span className="text-sm font-medium text-purple-500">工具结果</span>
+                              <Wrench className="h-4 w-4 text-primary" />
+                              <span className="text-sm font-medium text-primary">工具结果</span>
                             </div>
                             <div className="text-sm">
                               <div>函数: {message.toolResult.functionName}</div>

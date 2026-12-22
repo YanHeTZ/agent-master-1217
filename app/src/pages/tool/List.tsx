@@ -67,8 +67,8 @@ export default function ToolList() {
   };
 
   const getStatusBadge = (status: string) => {
-    const map: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
-      enabled: { label: '启用', variant: 'default' },
+    const map: Record<string, { label: string; variant: 'success' | 'secondary' | 'destructive' }> = {
+      enabled: { label: '启用', variant: 'success' },
       disabled: { label: '停用', variant: 'secondary' },
       error: { label: '错误', variant: 'destructive' },
     };
@@ -88,7 +88,7 @@ export default function ToolList() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">工具管理</h1>
+          <h1 className="text-2xl font-bold">工具管理</h1>
           <p className="text-muted-foreground mt-1">管理Agent可用的工具和函数</p>
         </div>
         <PermissionGate permission="tool:create">

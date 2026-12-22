@@ -113,7 +113,7 @@ export default function SystemApiKeys() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">API Key管理</h1>
+          <h1 className="text-2xl font-bold">API Key管理</h1>
           <p className="text-muted-foreground mt-1">管理API访问密钥</p>
         </div>
         <Button>

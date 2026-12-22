@@ -54,7 +54,7 @@ export default function AnalyticsUsage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">用量统计</h1>
+          <h1 className="text-2xl font-bold">用量统计</h1>
           <p className="text-muted-foreground mt-1">查看系统调用量和Token消耗</p>
         </div>
         <Select value={period} onValueChange={setPeriod}>
