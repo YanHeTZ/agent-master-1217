@@ -9,9 +9,11 @@
 | 编写角色 | `rbac-document-agent`（doc-coauthoring 流程） |
 | 模块范围 | 后端 `src/`：全局登录守卫、权限判定、接口权限接入、`/users/me` 权限上下文、RBAC 种子同步与升级 |
 | 事实来源 | PRD `docs/prd/PROJECT_SPEC_V3.md`；设计计划 `docs/design/plans/`；数据库设计 `docs/design/db/`；当前实现代码；测试文件；`docs/implements/rbac/rbac-unit-test-report.md` |
-| 对应分支状态 | `master`；RBAC 授权功能与单元测试已有提交（`0f03af6`），本轮实现修正与文档修订尚未提交 |
+| 对应分支状态 | `master`；本报告记录 2026-12-21 阶段（RBAC 授权功能与单元测试已有提交 `0f03af6`）；2026-12-22 的 `src/modules/rbac` 增量见顶部增补说明 |
 
 > 说明：本报告只描述仓库中**已存在**的实现与测试结果。报告中的 73 个受保护接口、权限码、文件路径均与 `src/modules/*/api.py`、`test/test_route_coverage.py` 的期望矩阵逐条核对；测试数字与 `rbac-unit-test-report.md` 保持一致，并额外复核了 `pytest --collect-only -q` 的收集数为 506。
+>
+> **2026-12-22 增补**：新增 `src/modules/rbac` 授权子模块（五件套）与 5 个接口，受保护业务接口由 73 增至 78，全量用例由 506 增至 530；新增子模块的开发手册见 `docs/implements/rbac/rbac-authorization-module-guide.md`，增量测试见 `docs/test/backend/rbac-authorization-test-report.md`。同时提交 3 个此前工作区已存在的本地开发使能修复（`src/core/base_model.py`、`src/core/config.py`、`src/infra/redis_cache.py`），用于保证干净检出可复现 530 passed；详见测试报告 2.1。本文档其余内容保留为 2026-12-21 的阶段性记录。
 
 ---
 

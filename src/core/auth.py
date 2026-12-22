@@ -1,18 +1,25 @@
-"""RBAC 授权核心：公开白名单、全局登录守卫、当前用户解析与权限判定。"""
+"""RBAC 授权接入层：公开白名单、全局登录守卫与当前用户解析。
+
+权限集合计算与五步判定位于 ``src.modules.rbac.service``；本文件保留应用级
+守卫、依赖工厂，并重新导出判定函数以维持既有导入路径。
+"""
 from collections.abc import Callable
 from typing import Any
 
 from fastapi import Depends, Request
 from fastapi.params import Depends as DependsParam
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
-from sqlalchemy import inspect as sa_inspect, select
-from sqlalchemy.exc import NoInspectionAvailable
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette.requests import Request as StarletteRequest
 
 from src.core.exceptions import ForbiddenException, UnauthorizedException
 from src.infra.database import AsyncSessionLocal, get_db
+from src.modules.rbac.service import (  # noqa: F401  (re-export for existing imports)
+    collect_permission_codes,
+    has_permission,
+)
 from src.modules.role.model import Role
 from src.modules.user.model import User
 from src.utils.jwt_utils import verify_jwt
@@ -45,55 +52,6 @@ def is_public_path(method: str, path: str) -> bool:
     if method == "OPTIONS":
         return True
     return (method, path) in PUBLIC_PATHS
-
-
-def _is_relationship_unloaded(obj: Any, attr: str) -> bool:
-    """异步环境下避免访问未加载关系触发懒加载。"""
-    try:
-        state = sa_inspect(obj)
-    except NoInspectionAvailable:
-        return False
-    return attr in state.unloaded
-
-
-def collect_permission_codes(user: User) -> set[str]:
-    """汇总用户所有角色的权限 code（去重并集）；不触发未加载关系的懒加载。"""
-    if user is None or _is_relationship_unloaded(user, "roles"):
-        return set()
-    roles = getattr(user, "roles", None) or []
-    codes: set[str] = set()
-    for role in roles:
-        if _is_relationship_unloaded(role, "permissions"):
-            continue
-        for permission in getattr(role, "permissions", None) or []:
-            code = getattr(permission, "code", None)
-            if isinstance(code, str):
-                codes.add(code)
-    return codes
-
-
-def has_permission(user: User, required_code: str) -> bool:
-    """按 PRD 6.2.4 固定五步判定权限，禁止前缀/子串匹配与大小写归一化。"""
-    if user is None:
-        return False
-    # 1. 超管放行
-    if bool(getattr(user, "is_superuser", False)):
-        return True
-    codes = collect_permission_codes(user)
-    # 2. 全局通配
-    if "*" in codes:
-        return True
-    if not isinstance(required_code, str):
-        return False
-    # 3. 精确匹配
-    if required_code in codes:
-        return True
-    # 4. 模块通配：required 形如 `模块:动作`（恰好一个冒号且两段非空）
-    parts = required_code.split(":")
-    if len(parts) == 2 and parts[0] and parts[1] and f"{parts[0]}:*" in codes:
-        return True
-    # 5. 其余拒绝
-    return False
 
 
 def _extract_bearer_token(request: StarletteRequest) -> str | None:

@@ -5,6 +5,8 @@
 - 执行人：`rbac-test-agent`
 - 工作目录：`C:\Users\yan\Desktop\platform`
 
+> 2026-12-22 增补：新增 `src/modules/rbac` 授权子模块与 5 个接口，受保护业务接口由 73 增至 78，全量用例由 506 增至 530。本轮增量测试见 `docs/test/backend/rbac-authorization-test-report.md`；本文档保留为 2026-12-21 的阶段性记录。
+
 ## 1. 测试环境与命令
 
 ### 1.1 环境

@@ -1,8 +1,8 @@
 """路由覆盖检查（testing-plan RC-01~RC-08）。
 
 遍历 `create_app()` 的真实路由与依赖树，读取 `__permission_code__` 标记，
-断言实际路由/权限码与 rbac-plan 3.1~3.9 的 73 个接口矩阵完全一致，
-并能反向捕获运行期注册的未声明权限路由。
+断言实际路由/权限码与 rbac-plan 3.1~3.9 的 73 个接口加本轮新增 RBAC 授权 5 个
+接口（共 78 个）完全一致，并能反向捕获运行期注册的未声明权限路由。
 """
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from src.core.auth import PUBLIC_PATHS, authenticate_request, is_public_path
 from src.main import create_app
 
 # ---------------------------------------------------------------------------
-# 期望矩阵：rbac-plan.md 3.1~3.9（73 个接口；72 个带权限码 + /users/me 仅登录）
+# 期望矩阵：rbac-plan 3.1~3.9（73 个接口；72 个带权限码 + /users/me 仅登录）
+# + 本轮新增 RBAC 授权 5 个（共 78；74 个带权限码 + 4 个仅登录）
 # ---------------------------------------------------------------------------
 
 EXPECTED_PERMISSIONS: dict[tuple[str, str], str | None] = {
@@ -102,6 +103,20 @@ EXPECTED_PERMISSIONS: dict[tuple[str, str], str | None] = {
     ("POST", "/api/v1/agents/{agent_id}/publish"): "agent:publish",
     ("GET", "/api/v1/agents/{agent_id}/versions"): "agent:list",
     ("POST", "/api/v1/agents/{agent_id}/rollback"): "agent:publish",
+    # RBAC 授权（本轮新增 5；3 个仅登录 + 2 个管理查询）
+    ("GET", "/api/v1/rbac/me"): None,
+    ("POST", "/api/v1/rbac/check"): None,
+    ("GET", "/api/v1/rbac/menus"): None,
+    ("GET", "/api/v1/rbac/users/{user_id}/permissions"): "user:list",
+    ("GET", "/api/v1/rbac/roles/{role_id}/permissions"): "role:list",
+}
+
+# 仅需登录、不声明权限码的路由
+LOGIN_ONLY_ROUTES: set[tuple[str, str]] = {
+    ("GET", "/api/v1/users/me"),
+    ("GET", "/api/v1/rbac/me"),
+    ("POST", "/api/v1/rbac/check"),
+    ("GET", "/api/v1/rbac/menus"),
 }
 
 PUBLIC_API_ENDPOINTS: set[tuple[str, str]] = {
@@ -189,9 +204,9 @@ def permission_violations(app, expected: dict[tuple[str, str], str | None] = EXP
         codes = actual[(method, path)]
         if not has_authenticate_dependency(route):
             issues.append(f"{method} {path}: 缺少应用级登录守卫 authenticate_request")
-        if path == "/api/v1/users/me":
+        if (method, path) in LOGIN_ONLY_ROUTES:
             if codes:
-                issues.append(f"{method} {path}: /users/me 不应声明权限码，实际为 {codes}")
+                issues.append(f"{method} {path}: 仅登录路由不应声明权限码，实际为 {codes}")
             continue
         if len(codes) != 1:
             issues.append(f"{method} {path}: 必须且只能声明一个权限码，实际为 {codes}")
@@ -219,16 +234,16 @@ def test_rc01_every_non_public_route_declares_permission():
 
 
 def test_rc02_route_matrix_matches_rbac_plan_exactly():
-    assert len(EXPECTED_PERMISSIONS) == 73, "rbac-plan 3.1~3.9 应为 73 个接口"
+    assert len(EXPECTED_PERMISSIONS) == 78, "原 73 个业务接口 + RBAC 授权 5 个 = 78"
     with_code = [c for c in EXPECTED_PERMISSIONS.values() if c is not None]
-    assert len(with_code) == 72, "其中 72 个带权限码，/users/me 仅登录"
+    assert len(with_code) == 74, "其中 74 个带权限码，4 个仅登录"
 
     actual = build_actual_table(create_app())
     public_in_actual = {k for k in actual if k in PUBLIC_API_ENDPOINTS}
     business_actual = {k: v for k, v in actual.items() if k not in PUBLIC_API_ENDPOINTS}
 
     assert public_in_actual == PUBLIC_API_ENDPOINTS
-    assert len(business_actual) == 73
+    assert len(business_actual) == 78
 
     missing = sorted(set(EXPECTED_PERMISSIONS) - set(business_actual))
     extra = sorted(set(business_actual) - set(EXPECTED_PERMISSIONS))
@@ -319,7 +334,7 @@ def test_rc06_reverse_validation_captures_undeclared_route():
     violations = permission_violations(app)
     assert any("/api/v1/_probe_unprotected" in v for v in violations), violations
     assert any("/api/v1/_probe_missing" in v for v in violations), violations
-    # 原矩阵内的 73 个接口不应被误报
+    # 原矩阵内的 78 个接口不应被误报
     genuine = [v for v in violations if "_probe_" not in v]
     assert genuine == [], genuine
 
